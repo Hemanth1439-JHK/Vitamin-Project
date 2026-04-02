@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Vitamin Deficiency & Food Recommendation System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --primary:#2e7d32;--primary-light:#4caf50;--primary-lighter:#81c784;
+            --primary-lightest:#c8e6c9;--primary-dark:#1b5e20;--accent:#00c853;
+            --bg-light:#f1f8e9;--bg-white:#ffffff;--text-dark:#1a1a2e;
+            --text-medium:#4a4a5a;--text-light:#7a7a8a;--error:#e53935;
+            --error-light:#ffebee;--success:#2e7d32;--success-light:#e8f5e9;
+            --shadow-sm:0 2px 8px rgba(46,125,50,0.08);
+            --shadow-md:0 4px 20px rgba(46,125,50,0.12);
+            --shadow-lg:0 8px 40px rgba(46,125,50,0.16);
+            --shadow-xl:0 12px 60px rgba(46,125,50,0.20);
+            --radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;
+            --transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        html{scroll-behavior:smooth}
+        body{font-family:'Poppins',sans-serif;color:var(--text-dark);background:var(--bg-white);overflow-x:hidden;line-height:1.6;min-height:100vh}
+        ::-webkit-scrollbar{width:8px}
+        ::-webkit-scrollbar-track{background:var(--bg-light)}
+        ::-webkit-scrollbar-thumb{background:var(--primary-lighter);border-radius:10px}
+        ::-webkit-scrollbar-thumb:hover{background:var(--primary-light)}
+
+        /* NAVBAR */
+        .navbar{position:fixed;top:0;left:0;width:100%;z-index:1000;background:rgba(255,255,255,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(46,125,50,0.08);transition:var(--transition)}
+        .navbar.scrolled{box-shadow:var(--shadow-md)}
+        .navbar .nav-container{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:72px}
+        .navbar-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--primary-dark);font-weight:700}
+        .navbar-brand .brand-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;box-shadow:0 4px 12px rgba(46,125,50,0.3)}
+        .navbar-brand span{max-width:280px;line-height:1.2;font-size:0.95rem}
+        .nav-right{display:flex;align-items:center;gap:16px}
+        .user-info{display:flex;align-items:center;gap:10px;padding:6px 16px;background:var(--bg-light);border-radius:50px;border:1px solid var(--primary-lightest)}
+        .user-avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.85rem;font-weight:700}
+        .user-name{font-size:0.85rem;font-weight:600;color:var(--text-dark)}
+        .user-label{font-size:0.7rem;color:var(--text-light);font-weight:500;display:block;line-height:1}
+        .btn-logout{display:flex;align-items:center;gap:8px;padding:8px 20px;background:transparent;color:var(--error);border:2px solid #ffcdd2;border-radius:50px;font-family:'Poppins',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;transition:var(--transition);text-decoration:none}
+        .btn-logout:hover{background:var(--error);color:#fff;border-color:var(--error);transform:translateY(-1px);box-shadow:0 4px 12px rgba(229,57,53,0.3)}
+
+        /* PAGE */
+        .page-wrapper{min-height:100vh;padding:100px 24px 60px;position:relative;overflow:hidden;background:linear-gradient(160deg,#f6fbf4 0%,#e8f5e9 30%,#f1f8e9 60%,#ffffff 100%)}
+        .bg-elements{position:absolute;width:100%;height:100%;top:0;left:0;pointer-events:none;overflow:hidden}
+        .bg-elements .circle{position:absolute;border-radius:50%;opacity:.06}
+        .bg-elements .c1{width:500px;height:500px;background:var(--primary);top:-200px;right:-150px;animation:bgFloat 22s ease-in-out infinite}
+        .bg-elements .c2{width:380px;height:380px;background:var(--accent);bottom:-120px;left:-140px;animation:bgFloat 18s ease-in-out infinite reverse}
+        .bg-elements .c3{width:220px;height:220px;background:var(--primary-light);top:45%;left:5%;animation:bgFloat 20s ease-in-out infinite 3s}
+        .bg-elements .c4{width:160px;height:160px;background:var(--primary-lighter);bottom:20%;right:10%;animation:bgFloat 16s ease-in-out infinite 1s}
+        .bg-elements .dot-grid{position:absolute;width:180px;height:180px;background-image:radial-gradient(circle,var(--primary-lighter) 1.2px,transparent 1.2px);background-size:18px 18px;opacity:.25}
+        .bg-elements .dg1{top:8%;right:6%}.bg-elements .dg2{bottom:10%;left:4%;width:140px;height:140px;opacity:.2}
+        .bg-elements .floating-icon{position:absolute;color:var(--primary-lighter);opacity:.15;animation:floatIcon 7s ease-in-out infinite}
+        .bg-elements .fi1{top:15%;left:10%;font-size:2rem;animation-delay:0s}
+        .bg-elements .fi2{top:60%;right:8%;font-size:1.6rem;animation-delay:1.5s}
+        .bg-elements .fi3{bottom:20%;left:20%;font-size:1.8rem;animation-delay:3s}
+        .bg-elements .fi4{top:25%;right:20%;font-size:1.4rem;animation-delay:2s}
+        @keyframes bgFloat{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(18px,-28px) scale(1.04)}50%{transform:translate(-12px,18px) scale(.96)}75%{transform:translate(14px,10px) scale(1.02)}}
+        @keyframes floatIcon{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(8deg)}}
+
+        /* DASHBOARD */
+        .dashboard-container{max-width:780px;margin:0 auto;position:relative;z-index:2;animation:cardEntrance .8s cubic-bezier(.4,0,.2,1)}
+        @keyframes cardEntrance{from{opacity:0;transform:translateY(35px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+        /* STATS */
+        .stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+        .stat-card{background:#fff;border-radius:var(--radius-lg);padding:22px 20px;box-shadow:var(--shadow-sm);border:1px solid rgba(46,125,50,0.06);display:flex;align-items:center;gap:16px;transition:var(--transition)}
+        .stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+        .stat-icon{width:48px;height:48px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+        .stat-card:nth-child(1) .stat-icon{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);color:var(--primary)}
+        .stat-card:nth-child(2) .stat-icon{background:linear-gradient(135deg,#e3f2fd,#bbdefb);color:#1976d2}
+        .stat-card:nth-child(3) .stat-icon{background:linear-gradient(135deg,#fff3e0,#ffe0b2);color:#f57c00}
+        .stat-info .stat-number{font-size:1.3rem;font-weight:800;color:var(--text-dark);line-height:1}
+        .stat-info .stat-label{font-size:.75rem;color:var(--text-light);font-weight:500}
+
+        /* MAIN CARD */
+        .main-card{background:#fff;border-radius:var(--radius-xl);padding:44px 40px;box-shadow:var(--shadow-lg);border:1px solid rgba(46,125,50,0.06);position:relative;overflow:hidden}
+        .main-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--accent),var(--primary-light))}
+        .card-header{text-align:center;margin-bottom:36px}
+        .card-header-icon{width:68px;height:68px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;margin:0 auto 20px;box-shadow:0 6px 20px rgba(46,125,50,0.3);position:relative}
+        .card-header-icon::after{content:'';position:absolute;inset:-4px;border-radius:calc(var(--radius-lg) + 4px);border:2px solid var(--primary-lightest)}
+        .card-header h1{font-size:1.7rem;font-weight:800;color:var(--text-dark);margin-bottom:10px;letter-spacing:-.3px}
+        .card-header p{font-size:.9rem;color:var(--text-medium);line-height:1.6;max-width:500px;margin:0 auto}
+
+        /* SECTION DIVIDER */
+        .section-divider-line{display:flex;align-items:center;gap:14px;margin:32px 0 28px}
+        .section-divider-line .divider-line{flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--primary-lightest),transparent);border-radius:2px}
+        .section-divider-line .divider-icon{width:36px;height:36px;background:var(--bg-light);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--primary-lighter);font-size:.85rem;border:2px solid var(--primary-lightest);flex-shrink:0}
+
+        /* PERSONAL INFO SECTION */
+        .personal-section{margin-bottom:8px}
+        .personal-section .section-header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+        .personal-section .section-header .section-icon{width:44px;height:44px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1.1rem;flex-shrink:0;box-shadow:0 2px 8px rgba(46,125,50,0.1)}
+        .personal-section .section-header .section-text h2{font-size:1.15rem;font-weight:700;color:var(--text-dark);line-height:1.2}
+        .personal-section .section-header .section-text p{font-size:.8rem;color:var(--text-light);font-weight:500;margin-top:2px}
+
+        .personal-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+        .form-group{display:flex;flex-direction:column;gap:7px}
+        .form-group.full-width{grid-column:1/-1}
+        .form-group label{font-size:.85rem;font-weight:600;color:var(--text-dark);display:flex;align-items:center;gap:7px}
+        .form-group label i{color:var(--primary-lighter);font-size:.8rem}
+        .form-group label .required-star{color:var(--error);font-size:.75rem;font-weight:700;margin-left:2px}
+        .form-group input[type="number"],
+        .form-group select{width:100%;padding:14px 18px;border:2px solid #e8e8ee;border-radius:var(--radius-md);font-family:'Poppins',sans-serif;font-size:.92rem;color:var(--text-dark);background:#fafafa;transition:var(--transition);outline:none;appearance:none;-webkit-appearance:none;-moz-appearance:none}
+        .form-group select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:42px;cursor:pointer}
+        .form-group input[type="number"]{-moz-appearance:textfield}
+        .form-group input[type="number"]::-webkit-inner-spin-button,
+        .form-group input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+        .form-group input[type="number"]::placeholder{color:#b0b0be}
+        .form-group input[type="number"]:focus,
+        .form-group select:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 4px rgba(46,125,50,0.08)}
+        .form-group input[type="number"].input-error,
+        .form-group select.input-error{border-color:var(--error);background:var(--error-light);box-shadow:0 0 0 4px rgba(229,57,53,0.06)}
+        .form-group .field-hint{font-size:.72rem;color:var(--text-light);font-weight:400;display:flex;align-items:center;gap:4px;margin-top:0}
+        .form-group .field-hint i{font-size:.65rem;color:var(--primary-lighter)}
+        .form-group .field-error-msg{font-size:.75rem;color:var(--error);font-weight:500;display:none;align-items:center;gap:5px;margin-top:0}
+        .form-group .field-error-msg.visible{display:flex}
+        .form-group .field-error-msg i{font-size:.7rem}
+
+        /* DIET TYPE RADIO CARDS */
+        .diet-type-label{font-size:.85rem;font-weight:600;color:var(--text-dark);display:flex;align-items:center;gap:7px;margin-bottom:12px}
+        .diet-type-label i{color:var(--primary-lighter);font-size:.8rem}
+        .diet-type-label .required-star{color:var(--error);font-size:.75rem;font-weight:700;margin-left:2px}
+        .diet-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        .diet-card{position:relative;cursor:pointer}
+        .diet-card input[type="radio"]{position:absolute;opacity:0;width:0;height:0}
+        .diet-card .diet-card-inner{display:flex;align-items:center;gap:14px;padding:16px 18px;border:2px solid #e8e8ee;border-radius:var(--radius-md);background:#fafafa;transition:var(--transition);position:relative;overflow:hidden}
+        .diet-card .diet-card-inner::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:transparent;border-radius:2px 0 0 2px;transition:var(--transition)}
+        .diet-card .diet-card-inner:hover{border-color:var(--primary-lighter);background:#f9fcf7;transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+        .diet-card input[type="radio"]:checked + .diet-card-inner{border-color:var(--primary);background:var(--success-light);box-shadow:0 0 0 4px rgba(46,125,50,0.08)}
+        .diet-card input[type="radio"]:checked + .diet-card-inner::before{background:var(--primary)}
+        .diet-card .diet-emoji{width:46px;height:46px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;transition:var(--transition)}
+        .diet-card.veg .diet-emoji{background:linear-gradient(135deg,#e8f5e9,#c8e6c9)}
+        .diet-card.nonveg .diet-emoji{background:linear-gradient(135deg,#fbe9e7,#ffccbc)}
+        .diet-card .diet-text{display:flex;flex-direction:column;gap:2px}
+        .diet-card .diet-name{font-size:.9rem;font-weight:700;color:var(--text-dark);transition:var(--transition)}
+        .diet-card .diet-desc{font-size:.72rem;color:var(--text-light);font-weight:400;line-height:1.3}
+        .diet-card input[type="radio"]:checked + .diet-card-inner .diet-name{color:var(--primary)}
+        .diet-card .diet-check{position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;border:2px solid #e0e0e8;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:transparent;transition:var(--transition);background:#fff}
+        .diet-card input[type="radio"]:checked + .diet-card-inner .diet-check{background:var(--primary);border-color:var(--primary);color:#fff}
+        .diet-error-msg{font-size:.75rem;color:var(--error);font-weight:500;display:none;align-items:center;gap:5px;margin-top:6px}
+        .diet-error-msg.visible{display:flex}
+        .diet-error-msg i{font-size:.7rem}
+        .diet-info-hint{font-size:.72rem;color:var(--text-light);font-weight:400;display:flex;align-items:center;gap:4px;margin-top:8px}
+        .diet-info-hint i{font-size:.65rem;color:var(--primary-lighter)}
+
+        /* SEARCH */
+        .search-section{margin-bottom:28px;position:relative}
+        .search-label{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;color:var(--text-dark);margin-bottom:10px}
+        .search-label i{color:var(--primary-lighter);font-size:.82rem}
+        .search-wrapper{position:relative}
+        .search-wrapper .search-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--text-light);font-size:1.1rem;transition:var(--transition);z-index:1}
+        .search-wrapper input{width:100%;padding:16px 50px 16px 52px;border:2px solid #e8e8ee;border-radius:var(--radius-md);font-family:'Poppins',sans-serif;font-size:.95rem;color:var(--text-dark);background:#fafafa;transition:var(--transition);outline:none}
+        .search-wrapper input::placeholder{color:#b0b0be}
+        .search-wrapper input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 4px rgba(46,125,50,0.08)}
+        .search-wrapper input:focus~.search-icon{color:var(--primary)}
+        .search-wrapper .clear-input{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-light);cursor:pointer;font-size:1rem;padding:4px;transition:var(--transition);display:none;z-index:1}
+        .search-wrapper .clear-input.visible{display:block}
+        .search-wrapper .clear-input:hover{color:var(--error)}
+
+        /* SUGGESTIONS */
+        .suggestions-dropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border:2px solid var(--primary-lightest);border-top:none;border-radius:0 0 var(--radius-md) var(--radius-md);max-height:260px;overflow-y:auto;z-index:100;display:none;box-shadow:0 8px 30px rgba(46,125,50,0.15)}
+        .suggestions-dropdown.active{display:block;animation:dropDown .25s ease}
+        @keyframes dropDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+        .suggestion-item{padding:12px 18px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:var(--transition);border-bottom:1px solid #f5f5f5;font-size:.9rem;color:var(--text-medium)}
+        .suggestion-item:last-child{border-bottom:none}
+        .suggestion-item:hover{background:var(--bg-light);color:var(--primary)}
+        .suggestion-item .si-icon{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--bg-light);display:flex;align-items:center;justify-content:center;color:var(--primary-lighter);font-size:.8rem;flex-shrink:0;transition:var(--transition)}
+        .suggestion-item:hover .si-icon{background:var(--primary-lightest);color:var(--primary)}
+        .suggestion-item .si-text{flex:1}
+        .suggestion-item .si-add{color:var(--primary-lighter);font-size:.8rem;transition:var(--transition)}
+        .suggestion-item:hover .si-add{color:var(--primary)}
+        .suggestion-item.disabled{opacity:.5;cursor:default;pointer-events:none}
+        .no-results{padding:20px;text-align:center;color:var(--text-light);font-size:.88rem}
+        .no-results i{font-size:1.5rem;margin-bottom:8px;display:block;color:var(--primary-lightest)}
+        .suggestions-dropdown::-webkit-scrollbar{width:5px}
+        .suggestions-dropdown::-webkit-scrollbar-thumb{background:var(--primary-lightest);border-radius:10px}
+
+        /* TAGS */
+        .tags-section{margin-bottom:28px}
+        .tags-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+        .tags-label span{font-size:.85rem;font-weight:600;color:var(--text-dark);display:flex;align-items:center;gap:6px}
+        .tags-label span i{color:var(--primary-lighter);font-size:.78rem}
+        .tags-count{font-size:.78rem;color:var(--text-light);font-weight:500;background:var(--bg-light);padding:3px 10px;border-radius:50px}
+        .tags-container{display:flex;flex-wrap:wrap;gap:10px;min-height:44px;padding:14px;background:#fafafa;border:2px dashed #e0e0e8;border-radius:var(--radius-md);transition:var(--transition)}
+        .tags-container.has-tags{background:var(--success-light);border-color:var(--primary-lightest);border-style:solid}
+        .tags-container.empty-state{align-items:center;justify-content:center}
+        .empty-tags-text{font-size:.84rem;color:var(--text-light);display:flex;align-items:center;gap:8px}
+        .empty-tags-text i{color:var(--primary-lightest)}
+        .symptom-tag{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border:1px solid var(--primary-lightest);border-radius:50px;font-size:.84rem;font-weight:500;color:var(--primary-dark);transition:var(--transition);animation:tagPop .3s cubic-bezier(.34,1.56,.64,1)}
+        @keyframes tagPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+        .symptom-tag:hover{box-shadow:var(--shadow-sm);border-color:var(--primary-lighter)}
+        .symptom-tag .tag-icon{width:22px;height:22px;border-radius:50%;background:var(--primary-lightest);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--primary)}
+        .symptom-tag .remove-tag{width:20px;height:20px;border-radius:50%;background:#ffebee;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:var(--error);font-size:.65rem;transition:var(--transition);padding:0}
+        .symptom-tag .remove-tag:hover{background:var(--error);color:#fff;transform:scale(1.15)}
+        .clear-all-btn{display:none;align-items:center;gap:6px;padding:6px 14px;background:#fff;border:1px solid #ffcdd2;border-radius:50px;color:var(--error);font-family:'Poppins',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;transition:var(--transition);margin-top:10px}
+        .clear-all-btn.visible{display:inline-flex}
+        .clear-all-btn:hover{background:var(--error);color:#fff;border-color:var(--error)}
+
+        /* ANALYZE BUTTON */
+        .analyze-section{text-align:center;margin-top:8px}
+        .btn-analyze{display:inline-flex;align-items:center;gap:12px;padding:18px 48px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border:none;border-radius:var(--radius-md);font-family:'Poppins',sans-serif;font-size:1.05rem;font-weight:700;cursor:pointer;transition:var(--transition);box-shadow:0 4px 20px rgba(46,125,50,0.3);position:relative;overflow:hidden;width:100%}
+        .btn-analyze::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);transition:left .5s ease}
+        .btn-analyze:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(46,125,50,0.4);background:linear-gradient(135deg,var(--primary-dark),var(--primary))}
+        .btn-analyze:hover::before{left:100%}
+        .btn-analyze:active{transform:translateY(-1px)}
+        .btn-analyze:disabled{opacity:.6;cursor:not-allowed;transform:none!important;box-shadow:var(--shadow-sm)!important}
+        .btn-analyze .spinner{display:none;width:20px;height:20px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+        .btn-analyze.loading .spinner{display:block}
+        .btn-analyze.loading .btn-text{display:none}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        /* ALERT */
+        .alert{display:none;padding:14px 18px;border-radius:var(--radius-md);font-size:.86rem;font-weight:500;margin-bottom:20px;align-items:center;gap:10px;animation:alertSlide .4s ease}
+        .alert.show{display:flex}
+        .alert-warning{background:#fff3e0;color:#e65100;border:1px solid #ffe0b2}
+        .alert-error{background:var(--error-light);color:var(--error);border:1px solid #ffcdd2}
+        .alert-success{background:var(--success-light);color:var(--success);border:1px solid var(--primary-lightest)}
+        @keyframes alertSlide{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+        /* TIPS CARD */
+        .tips-card{background:#fff;border-radius:var(--radius-lg);padding:28px;box-shadow:var(--shadow-sm);border:1px solid rgba(46,125,50,0.06);margin-top:24px;transition:var(--transition)}
+        .tips-card:hover{box-shadow:var(--shadow-md)}
+        .tips-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+        .tips-header .tips-icon{width:40px;height:40px;background:linear-gradient(135deg,#fff3e0,#ffe0b2);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:#f57c00;font-size:1rem}
+        .tips-header h3{font-size:1rem;font-weight:700;color:var(--text-dark)}
+        .tips-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+        .tips-list li{display:flex;align-items:flex-start;gap:10px;font-size:.86rem;color:var(--text-medium);line-height:1.5}
+        .tips-list li i{color:var(--primary);font-size:.7rem;margin-top:5px;flex-shrink:0}
+
+        /* RESPONSIVE */
+        @media(max-width:768px){
+            .navbar-brand span{font-size:.78rem;max-width:180px}
+            .user-name,.user-label{display:none}
+            .nav-right{gap:10px}
+            .page-wrapper{padding:88px 14px 36px}
+            .main-card{padding:30px 20px;border-radius:var(--radius-lg)}
+            .card-header h1{font-size:1.35rem}
+            .card-header p{font-size:.84rem}
+            .card-header-icon{width:58px;height:58px;font-size:1.4rem}
+            .stats-bar{grid-template-columns:1fr;gap:10px;margin-bottom:20px}
+            .stat-card{padding:16px}
+            .stat-icon{width:42px;height:42px}
+            .stat-info .stat-number{font-size:1.1rem}
+            .btn-analyze{width:100%;justify-content:center;padding:16px}
+            .tips-card{padding:20px}
+            .personal-form-grid{grid-template-columns:1fr}
+            .diet-cards{grid-template-columns:1fr}
+        }
+        @media(max-width:480px){
+            .navbar-brand span{display:none}
+            .btn-logout span{display:none}
+            .btn-logout{padding:8px 14px}
+            .user-info{padding:6px 10px}
+            .main-card{padding:24px 16px}
+            .search-wrapper input{padding:14px 44px 14px 46px;font-size:.9rem}
+            .symptom-tag{padding:6px 10px;font-size:.8rem}
+            .symptom-tag .tag-icon{width:20px;height:20px;font-size:.55rem}
+            .symptom-tag .remove-tag{width:18px;height:18px;font-size:.6rem}
+            .diet-card .diet-card-inner{padding:14px 14px}
+            .diet-card .diet-emoji{width:40px;height:40px;font-size:1.3rem}
+            .personal-section .section-header .section-icon{width:38px;height:38px;font-size:1rem}
+            .personal-section .section-header .section-text h2{font-size:1.05rem}
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="navbar-brand">
+            <div class="brand-icon"><i class="fas fa-heartbeat"></i></div>
+            <span>Vitamin Deficiency & Food Recommendation System</span>
+        </a>
+        <div class="nav-right">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <span class="user-label">Welcome,</span>
+                    <span class="user-name" id="userName">User</span>
+                </div>
+            </div>
+            <button class="btn-logout" id="btnLogout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page-wrapper">
+    <div class="bg-elements">
+        <div class="circle c1"></div><div class="circle c2"></div>
+        <div class="circle c3"></div><div class="circle c4"></div>
+        <div class="dot-grid dg1"></div><div class="dot-grid dg2"></div>
+        <i class="fas fa-leaf floating-icon fi1"></i>
+        <i class="fas fa-capsules floating-icon fi2"></i>
+        <i class="fas fa-apple-alt floating-icon fi3"></i>
+        <i class="fas fa-dna floating-icon fi4"></i>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- STATS -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-search"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number" id="statSymptoms">0</div>
+                    <div class="stat-label">Symptoms Selected</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-database"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number" id="statTotal">0</div>
+                    <div class="stat-label">Available Symptoms</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number" id="statAnalyses">0</div>
+                    <div class="stat-label">Analyses Done</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CARD -->
+        <div class="main-card">
+            <div class="card-header">
+                <div class="card-header-icon"><i class="fas fa-stethoscope"></i></div>
+                <h1>Health Assessment</h1>
+                <p>Complete your personal information and enter your symptoms to get personalized vitamin deficiency analysis and food recommendations.</p>
+            </div>
+
+            <div class="alert alert-warning" id="alertWarning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="alertText"></span>
+            </div>
+
+            <!-- ========== PERSONAL INFORMATION SECTION ========== -->
+            <div class="personal-section">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-user-circle"></i></div>
+                    <div class="section-text">
+                        <h2>Personal Information</h2>
+                        <p>Helps us generate better food recommendations for you</p>
+                    </div>
+                </div>
+
+                <div class="personal-form-grid">
+                    <!-- AGE -->
+                    <div class="form-group">
+                        <label for="ageInput">
+                            <i class="fas fa-calendar-alt"></i> Age
+                            <span class="required-star">*</span>
+                        </label>
+                        <input type="number" id="ageInput" placeholder="Enter your age" min="1" max="100" autocomplete="off">
+                        <div class="field-hint"><i class="fas fa-info-circle"></i> Age must be between 1 and 100</div>
+                        <div class="field-error-msg" id="ageError"><i class="fas fa-exclamation-circle"></i> <span>Please enter a valid age (1-100)</span></div>
+                    </div>
+
+                    <!-- GENDER -->
+                    <div class="form-group">
+                        <label for="genderSelect">
+                            <i class="fas fa-venus-mars"></i> Gender
+                            <span class="required-star">*</span>
+                        </label>
+                        <select id="genderSelect">
+                            <option value="" disabled selected>Select your gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div class="field-error-msg" id="genderError"><i class="fas fa-exclamation-circle"></i> <span>Please select your gender</span></div>
+                    </div>
+
+                    <!-- DIET TYPE -->
+                    <div class="form-group full-width">
+                        <div class="diet-type-label">
+                            <i class="fas fa-utensils"></i> Diet Type
+                            <span class="required-star">*</span>
+                        </div>
+                        <div class="diet-cards">
+                            <label class="diet-card veg">
+                                <input type="radio" name="dietType" value="Vegetarian" id="dietVeg">
+                                <div class="diet-card-inner">
+                                    <div class="diet-emoji">🥦</div>
+                                    <div class="diet-text">
+                                        <span class="diet-name">Vegetarian</span>
+                                        <span class="diet-desc">Plant-based foods, dairy, nuts & seeds</span>
+                                    </div>
+                                    <div class="diet-check"><i class="fas fa-check"></i></div>
+                                </div>
+                            </label>
+                            <label class="diet-card nonveg">
+                                <input type="radio" name="dietType" value="Non-Vegetarian" id="dietNonVeg">
+                                <div class="diet-card-inner">
+                                    <div class="diet-emoji">🍗</div>
+                                    <div class="diet-text">
+                                        <span class="diet-name">Non-Vegetarian</span>
+                                        <span class="diet-desc">Includes eggs, fish, meat & all foods</span>
+                                    </div>
+                                    <div class="diet-check"><i class="fas fa-check"></i></div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="diet-error-msg" id="dietError"><i class="fas fa-exclamation-circle"></i> <span>Please select your diet type</span></div>
+                        <div class="diet-info-hint"><i class="fas fa-info-circle"></i> Diet type ensures food recommendations match your dietary preferences</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION DIVIDER -->
+            <div class="section-divider-line">
+                <div class="divider-line"></div>
+                <div class="divider-icon"><i class="fas fa-chevron-down"></i></div>
+                <div class="divider-line"></div>
+            </div>
+
+            <!-- ========== SYMPTOMS SECTION ========== -->
+            <div class="symptoms-section">
+                <div class="personal-section" style="margin-bottom:24px">
+                    <div class="section-header">
+                        <div class="section-icon"><i class="fas fa-notes-medical"></i></div>
+                        <div class="section-text">
+                            <h2>Enter Your Symptoms</h2>
+                            <p>Search and select all symptoms you are experiencing</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEARCH -->
+                <div class="search-section">
+                    <div class="search-label"><i class="fas fa-search"></i> Search Symptoms</div>
+                    <div class="search-wrapper">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="symptomInput" placeholder="Type your symptoms here..." autocomplete="off">
+                        <button class="clear-input" id="clearInput"><i class="fas fa-times"></i></button>
+                        <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
+                    </div>
+                </div>
+
+                <!-- TAGS -->
+                <div class="tags-section">
+                    <div class="tags-label">
+                        <span><i class="fas fa-tags"></i> Selected Symptoms</span>
+                        <span class="tags-count" id="tagsCount">0 selected</span>
+                    </div>
+                    <div class="tags-container" id="tagsContainer">
+                        <div class="empty-tags-text"><i class="fas fa-info-circle"></i> No symptoms selected yet. Start typing above to add symptoms.</div>
+                    </div>
+                    <button class="clear-all-btn" id="clearAllBtn"><i class="fas fa-trash-alt"></i> Clear All</button>
+                </div>
+            </div>
+
+            <!-- ANALYZE -->
+            <div class="analyze-section">
+                <button class="btn-analyze" id="btnAnalyze">
+                    <span class="btn-text"><i class="fas fa-microscope"></i> Analyze Symptoms & Get Recommendations</span>
+                    <div class="spinner"></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- TIPS -->
+        <div class="tips-card">
+            <div class="tips-header">
+                <div class="tips-icon"><i class="fas fa-lightbulb"></i></div>
+                <h3>Quick Tips</h3>
+            </div>
+            <ul class="tips-list">
+                <li><i class="fas fa-check-circle"></i> Fill in your age, gender, and diet type for personalized results.</li>
+                <li><i class="fas fa-check-circle"></i> Vegetarian users will receive only plant-based food recommendations.</li>
+                <li><i class="fas fa-check-circle"></i> Type common symptoms like headache, fatigue, or hair loss to get started.</li>
+                <li><i class="fas fa-check-circle"></i> You can select multiple symptoms for a more accurate analysis.</li>
+                <li><i class="fas fa-check-circle"></i> The system will detect possible vitamin deficiencies based on your symptoms.</li>
+                <li><i class="fas fa-check-circle"></i> You will receive personalized food recommendations to improve your nutrition.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+<script>
+// ===== LOGIN CHECK =====
+(function(){
+    const cu = localStorage.getItem('currentUser');
+    if(!cu){window.location.href='login.html';return}
+    try{JSON.parse(cu)}catch(e){localStorage.removeItem('currentUser');window.location.href='login.html'}
+})();
+
+// ===== DEFAULT SYMPTOMS =====
+const defaultSymptoms = [
+    "fatigue","headache","body pain","muscle pain","joint pain","back pain","neck pain",
+    "shoulder pain","knee pain","leg pain","arm pain","chest pain","stomach pain",
+    "abdominal pain","hair loss","hair thinning","brittle hair","dry hair",
+    "pimples","acne","dry skin","itchy skin","oily skin","skin rash","skin peeling",
+    "pale skin","dark circles","dark spots","stretch marks","eczema","psoriasis",
+    "weak immunity","frequent cold","frequent infections","frequent fever",
+    "slow wound healing","bleeding gums","swollen gums","tooth decay",
+    "vision problems","night blindness","blurred vision","dry eyes","eye strain",
+    "eye twitching","sensitivity to light",
+    "dizziness","tiredness","weakness","lethargy","low energy","exhaustion",
+    "loss of appetite","increased appetite","weight gain","weight loss",
+    "mouth ulcers","cracked lips","sore tongue","metallic taste","dry mouth",
+    "tingling sensation","numbness","burning sensation","pins and needles",
+    "bone pain","bone weakness","bone fractures","osteoporosis",
+    "brittle nails","ridged nails","white spots on nails","nail discoloration",
+    "difficulty concentrating","poor memory","brain fog","confusion",
+    "mood changes","mood swings","irritability","anxiety","depression",
+    "nervousness","restlessness","emotional instability",
+    "sleep problems","insomnia","difficulty sleeping","oversleeping","sleep apnea",
+    "night sweats","frequent urination","excessive thirst",
+    "muscle cramps","muscle twitching","muscle weakness","muscle spasms",
+    "leg cramps","restless legs",
+    "constipation","diarrhea","bloating","gas","indigestion","nausea",
+    "vomiting","acid reflux","heartburn",
+    "shortness of breath","rapid heartbeat","heart palpitations",
+    "cold hands","cold feet","poor circulation","swelling in legs","water retention",
+    "excessive sweating","body odor","bad breath",
+    "low blood pressure","high blood pressure",
+    "frequent headaches","migraine","tension headache",
+    "ear ringing","tinnitus","hearing problems",
+    "frequent bruising","easy bruising","blood clotting issues",
+    "irregular periods","menstrual cramps","heavy periods",
+    "low libido","fertility issues",
+    "delayed growth","developmental delays",
+    "frequent allergies","food sensitivities","lactose intolerance",
+    "chronic fatigue","fibromyalgia","general discomfort",
+    "sunburn easily","sensitivity to cold","sensitivity to heat",
+    "dehydration","dry throat","sore throat","hoarse voice",
+    "snoring","teeth grinding","jaw pain",
+    "back stiffness","morning stiffness","frozen shoulder",
+    "carpal tunnel","wrist pain","finger numbness",
+    "hip pain","sciatica","herniated disc",
+    "poor posture","rounded shoulders","spinal pain",
+    "varicose veins","spider veins","hemorrhoids",
+    "dandruff","scalp itching","scalp dryness",
+    "premature graying","excessive hair growth","alopecia",
+    "weak teeth","sensitive teeth","receding gums",
+    "poor wound healing","scarring","keloids",
+    "heat rash","hives","contact dermatitis",
+    "angular cheilitis","geographic tongue","glossitis",
+    "loss of taste","loss of smell","reduced sense of taste",
+    "yellow skin","jaundice","liver spots",
+    "frequent nosebleeds","sinus problems","nasal congestion",
+    "watery eyes","red eyes","conjunctivitis",
+    "vertigo","balance problems","lightheadedness",
+    "tremors","shaking hands","involuntary movements",
+    "difficulty swallowing","lump in throat","throat tightness",
+    "chronic cough","wheezing","bronchitis",
+    "skin dryness","skin cracking","rough skin","bumpy skin"
+];
+
+// ===== INIT =====
+const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+let selectedSymptoms = [];
+let symptomsList = [];
+
+// User info
+document.getElementById('userName').textContent = currentUser.name || 'User';
+document.getElementById('userAvatar').textContent = (currentUser.name || 'U').charAt(0).toUpperCase();
+
+// Load symptoms
+function loadSymptoms(){
+    const adminData = localStorage.getItem('symptomsData');
+    if(adminData){
+        try{
+            const parsed = JSON.parse(adminData);
+            if(Array.isArray(parsed) && parsed.length > 0){
+                symptomsList = parsed.map(s => typeof s === 'string' ? s.toLowerCase().trim() : (s.name || s.symptom || '').toLowerCase().trim()).filter(s => s);
+            } else {
+                symptomsList = [...defaultSymptoms];
+            }
+        } catch(e){
+            symptomsList = [...defaultSymptoms];
+        }
+    } else {
+        symptomsList = [...defaultSymptoms];
+    }
+    symptomsList = [...new Set(symptomsList)].sort();
+    document.getElementById('statTotal').textContent = symptomsList.length;
+}
+loadSymptoms();
+
+// Load analyses count
+let analysesCount = parseInt(localStorage.getItem('analysesCount') || '0');
+document.getElementById('statAnalyses').textContent = analysesCount;
+
+// ===== ELEMENTS =====
+const symptomInput = document.getElementById('symptomInput');
+const suggestionsDropdown = document.getElementById('suggestionsDropdown');
+const tagsContainer = document.getElementById('tagsContainer');
+const tagsCount = document.getElementById('tagsCount');
+const clearInputBtn = document.getElementById('clearInput');
+const clearAllBtn = document.getElementById('clearAllBtn');
+const btnAnalyze = document.getElementById('btnAnalyze');
+const alertWarning = document.getElementById('alertWarning');
+const alertText = document.getElementById('alertText');
+const ageInput = document.getElementById('ageInput');
+const genderSelect = document.getElementById('genderSelect');
+const ageErrorEl = document.getElementById('ageError');
+const genderErrorEl = document.getElementById('genderError');
+const dietErrorEl = document.getElementById('dietError');
+
+// ===== LOAD SAVED DRAFT DATA =====
+function loadDraftData(){
+    const draft = localStorage.getItem('dashboardDraft');
+    if(draft){
+        try{
+            const d = JSON.parse(draft);
+            if(d.age) ageInput.value = d.age;
+            if(d.gender) genderSelect.value = d.gender;
+            if(d.dietType){
+                const r = document.querySelector(`input[name="dietType"][value="${d.dietType}"]`);
+                if(r) r.checked = true;
+            }
+            if(d.symptoms && Array.isArray(d.symptoms) && d.symptoms.length > 0){
+                selectedSymptoms = [...d.symptoms];
+                renderTags();
+                updateStats();
+            }
+        }catch(e){}
+    }
+}
+loadDraftData();
+
+// ===== SAVE DRAFT =====
+function saveDraft(){
+    const dietChecked = document.querySelector('input[name="dietType"]:checked');
+    const draft = {
+        age: ageInput.value,
+        gender: genderSelect.value,
+        dietType: dietChecked ? dietChecked.value : '',
+        symptoms: selectedSymptoms
+    };
+    localStorage.setItem('dashboardDraft', JSON.stringify(draft));
+}
+
+// ===== FIELD CHANGE LISTENERS FOR AUTO-SAVE =====
+ageInput.addEventListener('input', function(){
+    const v = parseInt(this.value);
+    if(this.value && (isNaN(v) || v < 1 || v > 100)){
+        this.classList.add('input-error');
+        ageErrorEl.classList.add('visible');
+    } else {
+        this.classList.remove('input-error');
+        ageErrorEl.classList.remove('visible');
+    }
+    saveDraft();
+    hideAlert();
+});
+
+genderSelect.addEventListener('change', function(){
+    this.classList.remove('input-error');
+    genderErrorEl.classList.remove('visible');
+    saveDraft();
+    hideAlert();
+});
+
+document.querySelectorAll('input[name="dietType"]').forEach(r=>{
+    r.addEventListener('change', function(){
+        dietErrorEl.classList.remove('visible');
+        saveDraft();
+        hideAlert();
+    });
+});
+
+// ===== NAVBAR SCROLL =====
+window.addEventListener('scroll',()=>{
+    document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>30);
+});
+
+// ===== LOGOUT =====
+document.getElementById('btnLogout').addEventListener('click',()=>{
+    localStorage.removeItem('currentUser');
+    window.location.href='login.html';
+});
+
+// ===== SEARCH INPUT =====
+symptomInput.addEventListener('input',function(){
+    const val = this.value.toLowerCase().trim();
+    clearInputBtn.classList.toggle('visible', val.length > 0);
+    if(val.length === 0){
+        suggestionsDropdown.classList.remove('active');
+        return;
+    }
+    const filtered = symptomsList.filter(s => s.includes(val));
+    renderSuggestions(filtered, val);
+});
+
+symptomInput.addEventListener('focus',function(){
+    const val = this.value.toLowerCase().trim();
+    if(val.length > 0){
+        const filtered = symptomsList.filter(s => s.includes(val));
+        renderSuggestions(filtered, val);
+    }
+});
+
+document.addEventListener('click',function(e){
+    if(!e.target.closest('.search-section')){
+        suggestionsDropdown.classList.remove('active');
+    }
+});
+
+clearInputBtn.addEventListener('click',()=>{
+    symptomInput.value='';
+    clearInputBtn.classList.remove('visible');
+    suggestionsDropdown.classList.remove('active');
+    symptomInput.focus();
+});
+
+function renderSuggestions(list, query){
+    if(list.length === 0){
+        suggestionsDropdown.innerHTML = `<div class="no-results"><i class="fas fa-search"></i>No symptoms found for "<strong>${query}</strong>"</div>`;
+        suggestionsDropdown.classList.add('active');
+        return;
+    }
+    const html = list.slice(0,15).map(s=>{
+        const isSelected = selectedSymptoms.includes(s);
+        const highlighted = s.replace(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'gi'),'<strong>$1</strong>');
+        return `<div class="suggestion-item ${isSelected?'disabled':''}" data-symptom="${s}">
+            <div class="si-icon"><i class="fas ${isSelected?'fa-check':'fa-plus'}"></i></div>
+            <div class="si-text">${highlighted}${isSelected?' <small style="color:var(--primary-lighter)">(added)</small>':''}</div>
+            ${!isSelected?'<div class="si-add"><i class="fas fa-plus-circle"></i></div>':''}
+        </div>`;
+    }).join('');
+    suggestionsDropdown.innerHTML = html;
+    suggestionsDropdown.classList.add('active');
+
+    suggestionsDropdown.querySelectorAll('.suggestion-item:not(.disabled)').forEach(item=>{
+        item.addEventListener('click',()=>{
+            addSymptom(item.dataset.symptom);
+            symptomInput.value='';
+            clearInputBtn.classList.remove('visible');
+            suggestionsDropdown.classList.remove('active');
+            symptomInput.focus();
+        });
+    });
+}
+
+// ===== ADD SYMPTOM =====
+function addSymptom(symptom){
+    symptom = symptom.toLowerCase().trim();
+    if(!symptom || selectedSymptoms.includes(symptom)) return;
+    selectedSymptoms.push(symptom);
+    hideAlert();
+    renderTags();
+    updateStats();
+    saveDraft();
+}
+
+// ===== REMOVE SYMPTOM =====
+function removeSymptom(symptom){
+    selectedSymptoms = selectedSymptoms.filter(s=>s!==symptom);
+    renderTags();
+    updateStats();
+    saveDraft();
+}
+
+// ===== RENDER TAGS =====
+function renderTags(){
+    if(selectedSymptoms.length === 0){
+        tagsContainer.innerHTML = '<div class="empty-tags-text"><i class="fas fa-info-circle"></i> No symptoms selected yet. Start typing above to add symptoms.</div>';
+        tagsContainer.classList.remove('has-tags');
+        tagsContainer.classList.add('empty-state');
+        clearAllBtn.classList.remove('visible');
+    } else {
+        tagsContainer.classList.add('has-tags');
+        tagsContainer.classList.remove('empty-state');
+        clearAllBtn.classList.add('visible');
+        tagsContainer.innerHTML = selectedSymptoms.map(s=>`
+            <div class="symptom-tag" data-symptom="${s}">
+                <div class="tag-icon"><i class="fas fa-check"></i></div>
+                ${s.charAt(0).toUpperCase()+s.slice(1)}
+                <button class="remove-tag" data-symptom="${s}" aria-label="Remove ${s}"><i class="fas fa-times"></i></button>
+            </div>
+        `).join('');
+        tagsContainer.querySelectorAll('.remove-tag').forEach(btn=>{
+            btn.addEventListener('click',(e)=>{
+                e.stopPropagation();
+                removeSymptom(btn.dataset.symptom);
+            });
+        });
+    }
+    tagsCount.textContent = selectedSymptoms.length + ' selected';
+}
+
+// ===== CLEAR ALL =====
+clearAllBtn.addEventListener('click',()=>{
+    selectedSymptoms=[];
+    renderTags();
+    updateStats();
+    saveDraft();
+});
+
+// ===== UPDATE STATS =====
+function updateStats(){
+    document.getElementById('statSymptoms').textContent = selectedSymptoms.length;
+}
+
+// ===== ALERT =====
+function showAlert(msg, type){
+    alertText.textContent = msg;
+    alertWarning.className = 'alert alert-' + (type || 'warning') + ' show';
+    const icon = alertWarning.querySelector('i');
+    if(type === 'error'){
+        icon.className = 'fas fa-exclamation-circle';
+    } else if(type === 'success'){
+        icon.className = 'fas fa-check-circle';
+    } else {
+        icon.className = 'fas fa-exclamation-triangle';
+    }
+    alertWarning.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function hideAlert(){
+    alertWarning.classList.remove('show');
+}
+
+// ===== GET DIET TYPE =====
+function getDietType(){
+    const checked = document.querySelector('input[name="dietType"]:checked');
+    return checked ? checked.value : '';
+}
+
+// ===== CLEAR FIELD ERRORS =====
+function clearFieldErrors(){
+    ageInput.classList.remove('input-error');
+    genderSelect.classList.remove('input-error');
+    ageErrorEl.classList.remove('visible');
+    genderErrorEl.classList.remove('visible');
+    dietErrorEl.classList.remove('visible');
+}
+
+// ===== ANALYZE =====
+btnAnalyze.addEventListener('click',function(){
+    hideAlert();
+    clearFieldErrors();
+
+    let errors = [];
+    let firstErrorEl = null;
+
+    // Validate age
+    const ageVal = ageInput.value.trim();
+    if(!ageVal){
+        errors.push('Age is required');
+        ageInput.classList.add('input-error');
+        ageErrorEl.querySelector('span').textContent = 'Please enter your age';
+        ageErrorEl.classList.add('visible');
+        if(!firstErrorEl) firstErrorEl = ageInput;
+    } else {
+        const ageNum = parseInt(ageVal);
+        if(isNaN(ageNum) || ageNum < 1 || ageNum > 100){
+            errors.push('Age must be between 1 and 100');
+            ageInput.classList.add('input-error');
+            ageErrorEl.querySelector('span').textContent = 'Age must be between 1 and 100';
+            ageErrorEl.classList.add('visible');
+            if(!firstErrorEl) firstErrorEl = ageInput;
+        }
+    }
+
+    // Validate gender
+    if(!genderSelect.value){
+        errors.push('Gender is required');
+        genderSelect.classList.add('input-error');
+        genderErrorEl.classList.add('visible');
+        if(!firstErrorEl) firstErrorEl = genderSelect;
+    }
+
+    // Validate diet type
+    const dietType = getDietType();
+    if(!dietType){
+        errors.push('Diet type is required');
+        dietErrorEl.classList.add('visible');
+        if(!firstErrorEl) firstErrorEl = document.querySelector('.diet-cards');
+    }
+
+    // Validate symptoms
+    if(selectedSymptoms.length === 0){
+        errors.push('At least one symptom is required');
+        if(!firstErrorEl) firstErrorEl = symptomInput;
+    }
+
+    if(errors.length > 0){
+        if(errors.length === 1){
+            showAlert(errors[0] + '.', 'error');
+        } else {
+            showAlert('Please complete all fields before analyzing symptoms.', 'error');
+        }
+        if(firstErrorEl){
+            firstErrorEl.scrollIntoView({behavior:'smooth', block:'center'});
+            if(firstErrorEl.focus) firstErrorEl.focus();
+        }
+        return;
+    }
+
+    // All valid — build analysisData
+    const analysisData = {
+        name: currentUser.name || '',
+        email: currentUser.email || '',
+        age: parseInt(ageVal),
+        gender: genderSelect.value,
+        dietType: dietType,
+        symptoms: [...selectedSymptoms]
+    };
+
+    // Save analysisData to localStorage
+    localStorage.setItem('analysisData', JSON.stringify(analysisData));
+
+    // Also keep selectedSymptoms for backward compatibility
+    localStorage.setItem('selectedSymptoms', JSON.stringify(selectedSymptoms));
+
+    // Save symptom record to history
+    const record = {
+        user: currentUser.name || '',
+        email: currentUser.email || '',
+        age: parseInt(ageVal),
+        gender: genderSelect.value,
+        dietType: dietType,
+        symptoms: [...selectedSymptoms],
+        date: new Date().toISOString().split('T')[0],
+        timestamp: new Date().toISOString()
+    };
+    let symptomRecords = [];
+    try{
+        symptomRecords = JSON.parse(localStorage.getItem('symptomRecords')) || [];
+    }catch(e){
+        symptomRecords = [];
+    }
+    symptomRecords.push(record);
+    localStorage.setItem('symptomRecords', JSON.stringify(symptomRecords));
+
+    // Update analyses count
+    analysesCount++;
+    localStorage.setItem('analysesCount', analysesCount.toString());
+
+    // Clear draft
+    localStorage.removeItem('dashboardDraft');
+
+    // Show success and redirect
+    showAlert('Analysis data saved successfully! Redirecting to results...', 'success');
+    this.classList.add('loading');
+    this.disabled = true;
+
+    setTimeout(()=>{
+        window.location.href='result.html';
+    },1200);
+});
+
+// ===== KEYBOARD =====
+symptomInput.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+        e.preventDefault();
+        const val = this.value.toLowerCase().trim();
+        if(val && symptomsList.includes(val)){
+            addSymptom(val);
+            this.value='';
+            clearInputBtn.classList.remove('visible');
+            suggestionsDropdown.classList.remove('active');
+        } else {
+            const firstVisible = suggestionsDropdown.querySelector('.suggestion-item:not(.disabled)');
+            if(firstVisible){
+                addSymptom(firstVisible.dataset.symptom);
+                this.value='';
+                clearInputBtn.classList.remove('visible');
+                suggestionsDropdown.classList.remove('active');
+            }
+        }
+    }
+    if(e.key==='Escape'){
+        suggestionsDropdown.classList.remove('active');
+    }
+});
+
+// Init
+renderTags();
+updateStats();
+</script>
+
+</body>
+</html>

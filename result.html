@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - Vitamin Deficiency & Food Recommendation System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --primary:#2e7d32;--primary-light:#4caf50;--primary-lighter:#81c784;
+            --primary-lightest:#c8e6c9;--primary-dark:#1b5e20;--accent:#00c853;
+            --bg-light:#f1f8e9;--bg-white:#ffffff;--text-dark:#1a1a2e;
+            --text-medium:#4a4a5a;--text-light:#7a7a8a;--error:#e53935;
+            --error-light:#ffebee;--success:#2e7d32;--success-light:#e8f5e9;
+            --warning:#f57c00;--warning-light:#fff3e0;--info:#1976d2;--info-light:#e3f2fd;
+            --shadow-sm:0 2px 8px rgba(46,125,50,0.08);
+            --shadow-md:0 4px 20px rgba(46,125,50,0.12);
+            --shadow-lg:0 8px 40px rgba(46,125,50,0.16);
+            --shadow-xl:0 12px 60px rgba(46,125,50,0.20);
+            --radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;
+            --transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        html{scroll-behavior:smooth}
+        body{font-family:'Poppins',sans-serif;color:var(--text-dark);background:var(--bg-white);overflow-x:hidden;line-height:1.6;min-height:100vh}
+        ::-webkit-scrollbar{width:8px}
+        ::-webkit-scrollbar-track{background:var(--bg-light)}
+        ::-webkit-scrollbar-thumb{background:var(--primary-lighter);border-radius:10px}
+        ::-webkit-scrollbar-thumb:hover{background:var(--primary-light)}
+
+        .navbar{position:fixed;top:0;left:0;width:100%;z-index:1000;background:rgba(255,255,255,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(46,125,50,0.08);transition:var(--transition)}
+        .navbar.scrolled{box-shadow:var(--shadow-md)}
+        .nav-container{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:72px}
+        .navbar-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--primary-dark);font-weight:700}
+        .navbar-brand .brand-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;box-shadow:0 4px 12px rgba(46,125,50,0.3)}
+        .navbar-brand span{max-width:280px;line-height:1.2;font-size:0.95rem}
+        .nav-right{display:flex;align-items:center;gap:16px}
+        .user-info{display:flex;align-items:center;gap:10px;padding:6px 16px;background:var(--bg-light);border-radius:50px;border:1px solid var(--primary-lightest)}
+        .user-avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem;font-weight:700}
+        .user-name{font-size:.85rem;font-weight:600;color:var(--text-dark)}
+        .user-label{font-size:.7rem;color:var(--text-light);font-weight:500;display:block;line-height:1}
+        .btn-logout{display:flex;align-items:center;gap:8px;padding:8px 20px;background:transparent;color:var(--error);border:2px solid #ffcdd2;border-radius:50px;font-family:'Poppins',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:var(--transition)}
+        .btn-logout:hover{background:var(--error);color:#fff;border-color:var(--error);transform:translateY(-1px);box-shadow:0 4px 12px rgba(229,57,53,0.3)}
+
+        .page-wrapper{min-height:100vh;padding:100px 24px 60px;position:relative;overflow:hidden;background:linear-gradient(160deg,#f6fbf4 0%,#e8f5e9 30%,#f1f8e9 60%,#ffffff 100%)}
+        .bg-elements{position:absolute;width:100%;height:100%;top:0;left:0;pointer-events:none;overflow:hidden}
+        .bg-elements .circle{position:absolute;border-radius:50%;opacity:.06}
+        .bg-elements .c1{width:500px;height:500px;background:var(--primary);top:-200px;right:-150px;animation:bgFloat 22s ease-in-out infinite}
+        .bg-elements .c2{width:380px;height:380px;background:var(--accent);bottom:-120px;left:-140px;animation:bgFloat 18s ease-in-out infinite reverse}
+        .bg-elements .c3{width:220px;height:220px;background:var(--primary-light);top:45%;left:5%;animation:bgFloat 20s ease-in-out infinite 3s}
+        .bg-elements .c4{width:160px;height:160px;background:var(--primary-lighter);bottom:20%;right:10%;animation:bgFloat 16s ease-in-out infinite 1s}
+        .bg-elements .dot-grid{position:absolute;width:180px;height:180px;background-image:radial-gradient(circle,var(--primary-lighter) 1.2px,transparent 1.2px);background-size:18px 18px;opacity:.25}
+        .bg-elements .dg1{top:8%;right:6%}.bg-elements .dg2{bottom:10%;left:4%;width:140px;height:140px;opacity:.2}
+        .bg-elements .floating-icon{position:absolute;color:var(--primary-lighter);opacity:.15;animation:floatIcon 7s ease-in-out infinite}
+        .bg-elements .fi1{top:15%;left:10%;font-size:2rem;animation-delay:0s}
+        .bg-elements .fi2{top:60%;right:8%;font-size:1.6rem;animation-delay:1.5s}
+        .bg-elements .fi3{bottom:20%;left:20%;font-size:1.8rem;animation-delay:3s}
+        .bg-elements .fi4{top:25%;right:20%;font-size:1.4rem;animation-delay:2s}
+        @keyframes bgFloat{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(18px,-28px) scale(1.04)}50%{transform:translate(-12px,18px) scale(.96)}75%{transform:translate(14px,10px) scale(1.02)}}
+        @keyframes floatIcon{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(8deg)}}
+
+        .results-container{max-width:900px;margin:0 auto;position:relative;z-index:2}
+
+        .page-banner{background:#fff;border-radius:var(--radius-xl);padding:36px 40px;box-shadow:var(--shadow-lg);border:1px solid rgba(46,125,50,0.06);position:relative;overflow:hidden;margin-bottom:28px;text-align:center;animation:cardEntrance .6s cubic-bezier(.4,0,.2,1)}
+        .page-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--accent),var(--primary-light))}
+        .page-banner .banner-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;margin:0 auto 18px;box-shadow:0 6px 20px rgba(46,125,50,0.3);position:relative}
+        .page-banner .banner-icon::after{content:'';position:absolute;inset:-4px;border-radius:calc(var(--radius-lg) + 4px);border:2px solid var(--primary-lightest)}
+        .page-banner h1{font-size:1.6rem;font-weight:800;color:var(--text-dark);margin-bottom:8px;letter-spacing:-.3px}
+        .page-banner p{font-size:.9rem;color:var(--text-medium);max-width:520px;margin:0 auto}
+        .page-banner .result-date{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 16px;background:var(--bg-light);border-radius:50px;font-size:.78rem;color:var(--text-light);font-weight:500;border:1px solid var(--primary-lightest)}
+        @keyframes cardEntrance{from{opacity:0;transform:translateY(30px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+        .summary-card{background:#fff;border-radius:var(--radius-xl);box-shadow:var(--shadow-md);border:1px solid rgba(46,125,50,0.06);overflow:hidden;margin-bottom:28px;animation:cardEntrance .7s cubic-bezier(.4,0,.2,1)}
+        .summary-card .card-top{background:linear-gradient(135deg,var(--primary),var(--primary-light));padding:22px 32px;color:#fff;display:flex;align-items:center;gap:14px}
+        .summary-card .card-top .top-icon{width:44px;height:44px;background:rgba(255,255,255,0.2);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;backdrop-filter:blur(4px)}
+        .summary-card .card-top h2{font-size:1.1rem;font-weight:700}
+        .summary-card .card-top p{font-size:.8rem;opacity:.85;font-weight:400;margin-top:2px}
+        .summary-body{padding:28px 32px}
+
+        .profile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+        .profile-item{background:var(--bg-light);border-radius:var(--radius-md);padding:16px;text-align:center;border:1px solid var(--primary-lightest);transition:var(--transition)}
+        .profile-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+        .profile-item .pi-icon{width:40px;height:40px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--primary);font-size:1rem;box-shadow:var(--shadow-sm)}
+        .profile-item .pi-label{font-size:.72rem;color:var(--text-light);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+        .profile-item .pi-value{font-size:.95rem;font-weight:700;color:var(--text-dark)}
+
+        .symptoms-entered{margin-top:4px}
+        .symptoms-entered .se-label{font-size:.85rem;font-weight:600;color:var(--text-dark);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+        .symptoms-entered .se-label i{color:var(--primary-lighter);font-size:.8rem}
+        .symptoms-chips{display:flex;flex-wrap:wrap;gap:8px}
+        .symptom-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:var(--success-light);border:1px solid var(--primary-lightest);border-radius:50px;font-size:.82rem;font-weight:500;color:var(--primary-dark);transition:var(--transition)}
+        .symptom-chip:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+        .symptom-chip i{font-size:.6rem;color:var(--primary-lighter)}
+
+        .deficiency-card{background:#fff;border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);border:1px solid rgba(46,125,50,0.06);overflow:hidden;margin-bottom:28px;animation:cardEntrance .8s cubic-bezier(.4,0,.2,1)}
+        .deficiency-header{padding:28px 32px;background:linear-gradient(135deg,#fff8e1,#fff3e0);border-bottom:1px solid #ffe0b2;display:flex;align-items:flex-start;gap:18px}
+        .deficiency-header .dh-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--warning),#ff9800);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.4rem;flex-shrink:0;box-shadow:0 4px 14px rgba(245,124,0,0.3)}
+        .deficiency-header .dh-text h2{font-size:1.15rem;font-weight:800;color:var(--text-dark);margin-bottom:4px}
+        .deficiency-header .dh-text .dh-sub{font-size:.82rem;color:var(--text-medium)}
+        .deficiency-body{padding:28px 32px}
+
+        .deficiency-result{display:flex;align-items:center;gap:20px;padding:24px;background:linear-gradient(135deg,var(--error-light),#fff5f5);border-radius:var(--radius-lg);border:2px solid #ffcdd2;margin-bottom:24px;position:relative;overflow:hidden}
+        .deficiency-result::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--error),#ff5252);border-radius:3px 0 0 3px}
+        .deficiency-result .dr-icon{width:60px;height:60px;background:linear-gradient(135deg,var(--error),#ff5252);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;flex-shrink:0;box-shadow:0 4px 16px rgba(229,57,53,0.3)}
+        .deficiency-result .dr-content h3{font-size:1.2rem;font-weight:800;color:var(--error);margin-bottom:4px}
+        .deficiency-result .dr-content p{font-size:.85rem;color:var(--text-medium);line-height:1.6}
+
+        .matched-symptoms{margin-bottom:24px}
+        .matched-symptoms .ms-title{font-size:.88rem;font-weight:600;color:var(--text-dark);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+        .matched-symptoms .ms-title i{color:var(--warning)}
+        .matched-list{display:flex;flex-direction:column;gap:8px}
+        .matched-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--warning-light);border-radius:var(--radius-sm);border:1px solid #ffe0b2;font-size:.86rem;color:var(--text-dark);transition:var(--transition)}
+        .matched-item:hover{transform:translateX(4px);box-shadow:var(--shadow-sm)}
+        .matched-item i{color:var(--warning);font-size:.8rem;flex-shrink:0}
+        .matched-item .mi-vitamin{margin-left:auto;font-size:.72rem;font-weight:600;color:var(--warning);background:#fff;padding:3px 10px;border-radius:50px;border:1px solid #ffe0b2}
+
+        .vitamin-info{padding:20px;background:var(--info-light);border-radius:var(--radius-md);border:1px solid #bbdefb;margin-bottom:0}
+        .vitamin-info .vi-title{font-size:.88rem;font-weight:700;color:var(--info);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+        .vitamin-info .vi-title i{font-size:.85rem}
+        .vitamin-info p{font-size:.84rem;color:var(--text-medium);line-height:1.7}
+
+        .all-deficiencies{margin-top:24px}
+        .all-deficiencies .ad-title{font-size:.88rem;font-weight:600;color:var(--text-dark);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+        .all-deficiencies .ad-title i{color:var(--primary)}
+        .deficiency-pills{display:flex;flex-wrap:wrap;gap:10px}
+        .deficiency-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:50px;font-size:.84rem;font-weight:600;transition:var(--transition);cursor:default;border:2px solid}
+        .deficiency-pill.primary-def{background:linear-gradient(135deg,var(--error-light),#fff5f5);color:var(--error);border-color:#ffcdd2}
+        .deficiency-pill.secondary-def{background:var(--warning-light);color:var(--warning);border-color:#ffe0b2}
+        .deficiency-pill:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+        .deficiency-pill i{font-size:.7rem}
+        .deficiency-pill .pill-count{background:rgba(0,0,0,.08);padding:2px 8px;border-radius:50px;font-size:.72rem;font-weight:700}
+
+        .food-card{background:#fff;border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);border:1px solid rgba(46,125,50,0.06);overflow:hidden;margin-bottom:28px;animation:cardEntrance .9s cubic-bezier(.4,0,.2,1)}
+        .food-header{padding:24px 32px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:flex;align-items:center;gap:16px}
+        .food-header .fh-icon{width:50px;height:50px;background:rgba(255,255,255,0.2);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;backdrop-filter:blur(4px)}
+        .food-header .fh-text h2{font-size:1.1rem;font-weight:700}
+        .food-header .fh-text p{font-size:.8rem;opacity:.85;margin-top:2px}
+        .food-header .diet-badge{margin-left:auto;padding:6px 16px;background:rgba(255,255,255,0.2);border-radius:50px;font-size:.78rem;font-weight:600;backdrop-filter:blur(4px);display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,0.3)}
+        .food-body{padding:28px 32px}
+
+        .food-vitamin-group{margin-bottom:28px}
+        .food-vitamin-group:last-child{margin-bottom:0}
+        .fvg-title{font-size:.95rem;font-weight:700;color:var(--text-dark);display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--primary-lightest)}
+        .fvg-title .fvg-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--primary-lightest),var(--bg-light));border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:.8rem}
+        .fvg-title .fvg-count{margin-left:auto;font-size:.72rem;font-weight:600;color:var(--text-light);background:var(--bg-light);padding:3px 10px;border-radius:50px}
+
+        .food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+        .food-item{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg-light);border-radius:var(--radius-md);border:1px solid var(--primary-lightest);transition:var(--transition);cursor:default}
+        .food-item:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--primary-lighter);background:#fff}
+        .food-item .fi-emoji{width:44px;height:44px;background:#fff;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;box-shadow:var(--shadow-sm)}
+        .food-item .fi-details{flex:1;min-width:0}
+        .food-item .fi-name{font-size:.88rem;font-weight:600;color:var(--text-dark);text-transform:capitalize}
+        .food-item .fi-type{font-size:.7rem;color:var(--text-light);font-weight:500;display:flex;align-items:center;gap:4px;margin-top:2px}
+        .food-item .fi-type .veg-dot{width:6px;height:6px;border-radius:50%;background:var(--primary)}
+        .food-item .fi-type .nonveg-dot{width:6px;height:6px;border-radius:50%;background:var(--error)}
+
+        .tips-card{background:#fff;border-radius:var(--radius-xl);box-shadow:var(--shadow-md);border:1px solid rgba(46,125,50,0.06);overflow:hidden;margin-bottom:28px;animation:cardEntrance 1s cubic-bezier(.4,0,.2,1)}
+        .tips-header{padding:22px 32px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-bottom:1px solid var(--primary-lightest);display:flex;align-items:center;gap:14px}
+        .tips-header .th-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;flex-shrink:0;box-shadow:0 4px 12px rgba(46,125,50,0.25)}
+        .tips-header h2{font-size:1rem;font-weight:700;color:var(--primary-dark)}
+        .tips-body{padding:24px 32px}
+        .tips-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+        .tip-item{display:flex;align-items:flex-start;gap:12px;padding:16px;background:var(--bg-light);border-radius:var(--radius-md);border:1px solid var(--primary-lightest);transition:var(--transition)}
+        .tip-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm);background:#fff}
+        .tip-item .ti-icon{width:36px;height:36px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;box-shadow:var(--shadow-sm)}
+        .tip-item .ti-text{font-size:.84rem;color:var(--text-medium);line-height:1.5;font-weight:500}
+        .tip-item .ti-text strong{color:var(--text-dark);font-weight:700}
+
+        .actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;animation:cardEntrance 1.05s cubic-bezier(.4,0,.2,1)}
+        .btn-action{display:inline-flex;align-items:center;gap:10px;padding:16px 36px;border-radius:var(--radius-md);font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:var(--transition);border:none;text-decoration:none;position:relative;overflow:hidden}
+        .btn-action::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);transition:left .5s ease}
+        .btn-action:hover::before{left:100%}
+        .btn-primary-action{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 4px 20px rgba(46,125,50,0.3)}
+        .btn-primary-action:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(46,125,50,0.4)}
+        .btn-print{background:#fff;color:var(--info);border:2px solid #bbdefb;box-shadow:var(--shadow-sm)}
+        .btn-print:hover{background:var(--info);color:#fff;border-color:var(--info);transform:translateY(-3px);box-shadow:0 4px 16px rgba(25,118,210,0.3)}
+
+        .footer{text-align:center;padding:24px;color:var(--text-light);font-size:.78rem;position:relative;z-index:2;animation:cardEntrance 1.1s cubic-bezier(.4,0,.2,1)}
+
+        .loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s ease}
+        .loading-overlay.hidden{opacity:0;pointer-events:none}
+        .loading-spinner{width:60px;height:60px;border:4px solid var(--primary-lightest);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:20px}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .loading-text{font-size:1rem;font-weight:600;color:var(--text-dark);margin-bottom:6px}
+        .loading-sub{font-size:.82rem;color:var(--text-light)}
+        .loading-progress{width:200px;height:4px;background:var(--primary-lightest);border-radius:4px;margin-top:16px;overflow:hidden}
+        .loading-progress .bar{width:0;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:4px;animation:progressAnim 1.5s ease-in-out forwards}
+        @keyframes progressAnim{0%{width:0}50%{width:70%}100%{width:100%}}
+
+        @media(max-width:768px){
+            .navbar-brand span{font-size:.78rem;max-width:180px}
+            .user-name,.user-label{display:none}
+            .nav-right{gap:10px}
+            .page-wrapper{padding:88px 14px 36px}
+            .page-banner,.summary-card,.deficiency-card,.food-card,.tips-card{border-radius:var(--radius-lg)}
+            .page-banner{padding:28px 22px}
+            .page-banner h1{font-size:1.3rem}
+            .summary-body,.deficiency-body,.food-body,.tips-body{padding:22px 20px}
+            .summary-card .card-top,.deficiency-header,.food-header,.tips-header{padding:18px 20px}
+            .profile-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+            .food-grid{grid-template-columns:1fr}
+            .tips-grid{grid-template-columns:1fr}
+            .actions{flex-direction:column;align-items:stretch}
+            .btn-action{justify-content:center;padding:14px 24px}
+            .food-header .diet-badge{display:none}
+            .deficiency-result{flex-direction:column;text-align:center;gap:14px}
+            .deficiency-result::before{width:100%;height:4px;bottom:auto;right:0;border-radius:3px 3px 0 0}
+        }
+        @media(max-width:480px){
+            .navbar-brand span{display:none}
+            .btn-logout span{display:none}
+            .btn-logout{padding:8px 14px}
+            .profile-grid{grid-template-columns:1fr 1fr}
+            .profile-item{padding:12px}
+            .profile-item .pi-icon{width:34px;height:34px;font-size:.85rem}
+            .profile-item .pi-value{font-size:.85rem}
+            .deficiency-result .dr-icon{width:50px;height:50px;font-size:1.2rem}
+            .deficiency-result .dr-content h3{font-size:1.05rem}
+            .page-banner .banner-icon{width:60px;height:60px;font-size:1.5rem}
+        }
+        @media print{
+            .navbar,.actions,.footer,.bg-elements,.loading-overlay{display:none!important}
+            .page-wrapper{padding:0;background:#fff}
+            .page-banner,.summary-card,.deficiency-card,.food-card,.tips-card{box-shadow:none;border:1px solid #ddd;break-inside:avoid;margin-bottom:16px}
+            body{font-size:12px}
+        }
+    </style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Analyzing Your Symptoms...</div>
+    <div class="loading-sub">Generating personalized recommendations</div>
+    <div class="loading-progress"><div class="bar"></div></div>
+</div>
+
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="navbar-brand">
+            <div class="brand-icon"><i class="fas fa-heartbeat"></i></div>
+            <span>Vitamin Deficiency & Food Recommendation System</span>
+        </a>
+        <div class="nav-right">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <span class="user-label">Welcome,</span>
+                    <span class="user-name" id="navUserName">User</span>
+                </div>
+            </div>
+            <button class="btn-logout" id="btnLogout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+    <div class="bg-elements">
+        <div class="circle c1"></div><div class="circle c2"></div>
+        <div class="circle c3"></div><div class="circle c4"></div>
+        <div class="dot-grid dg1"></div><div class="dot-grid dg2"></div>
+        <i class="fas fa-leaf floating-icon fi1"></i>
+        <i class="fas fa-capsules floating-icon fi2"></i>
+        <i class="fas fa-apple-alt floating-icon fi3"></i>
+        <i class="fas fa-dna floating-icon fi4"></i>
+    </div>
+    <div class="results-container" id="resultsContainer"></div>
+</div>
+
+<script>
+(function(){
+    const cu=localStorage.getItem('currentUser');
+    if(!cu){window.location.href='login.html';return}
+    try{JSON.parse(cu)}catch(e){localStorage.removeItem('currentUser');window.location.href='login.html'}
+})();
+
+const analysisData=JSON.parse(localStorage.getItem('analysisData'));
+if(!analysisData||!analysisData.symptoms||analysisData.symptoms.length===0){
+    window.location.href='dashboard.html';
+}
+
+const currentUser=JSON.parse(localStorage.getItem('currentUser'));
+document.getElementById('navUserName').textContent=analysisData.name||currentUser.name||'User';
+document.getElementById('userAvatar').textContent=(analysisData.name||currentUser.name||'U').charAt(0).toUpperCase();
+
+window.addEventListener('scroll',()=>{
+    document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>30);
+});
+
+document.getElementById('btnLogout').addEventListener('click',()=>{
+    localStorage.removeItem('currentUser');
+    window.location.href='login.html';
+});
+
+const vitaminDatabase={
+    "Vitamin A":{
+        symptoms:["night blindness","vision problems","dry skin","dry eyes","skin rash","skin peeling","pale skin","dry hair","sensitivity to light","blurred vision","frequent infections","weak immunity","slow wound healing","poor wound healing","acne","pimples","eye strain","dry mouth"],
+        description:"Vitamin A is essential for maintaining healthy vision, supporting the immune system, promoting skin health, and ensuring proper growth and development.",
+        importance:"Critical for eye health, immune function, and skin integrity.",
+        foods:{
+            vegetarian:[
+                {name:"Carrots",emoji:"🥕",type:"veg"},
+                {name:"Sweet Potatoes",emoji:"🍠",type:"veg"},
+                {name:"Spinach",emoji:"🥬",type:"veg"},
+                {name:"Pumpkin",emoji:"🎃",type:"veg"},
+                {name:"Mango",emoji:"🥭",type:"veg"},
+                {name:"Broccoli",emoji:"🥦",type:"veg"},
+                {name:"Milk",emoji:"🥛",type:"veg"},
+                {name:"Cheese",emoji:"🧀",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Eggs",emoji:"🥚",type:"nonveg"},
+                {name:"Salmon",emoji:"🐟",type:"nonveg"},
+                {name:"Chicken Liver",emoji:"🍗",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin B1 (Thiamine)":{
+        symptoms:["fatigue","weakness","irritability","numbness","tingling sensation","pins and needles","poor memory","difficulty concentrating","muscle weakness","loss of appetite","weight loss","confusion","nervousness","emotional instability"],
+        description:"Vitamin B1 (Thiamine) plays a vital role in energy metabolism, helping the body convert nutrients into energy. It is essential for nerve function and muscle contraction.",
+        importance:"Crucial for energy production and nervous system function.",
+        foods:{
+            vegetarian:[
+                {name:"Brown Rice",emoji:"🍚",type:"veg"},
+                {name:"Oats",emoji:"🥣",type:"veg"},
+                {name:"Sunflower Seeds",emoji:"🌻",type:"veg"},
+                {name:"Lentils",emoji:"🫘",type:"veg"},
+                {name:"Green Peas",emoji:"🟢",type:"veg"},
+                {name:"Oranges",emoji:"🍊",type:"veg"},
+                {name:"Potatoes",emoji:"🥔",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Pork",emoji:"🥩",type:"nonveg"},
+                {name:"Salmon",emoji:"🐟",type:"nonveg"},
+                {name:"Eggs",emoji:"🥚",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin B2 (Riboflavin)":{
+        symptoms:["cracked lips","sore tongue","mouth ulcers","angular cheilitis","dry skin","skin rash","itchy skin","sensitivity to light","watery eyes","red eyes","fatigue","sore throat","glossitis"],
+        description:"Vitamin B2 (Riboflavin) is essential for energy production, cellular function, and metabolism of fats. It also helps maintain healthy skin and eyes.",
+        importance:"Important for energy metabolism and maintaining mucous membranes.",
+        foods:{
+            vegetarian:[
+                {name:"Milk",emoji:"🥛",type:"veg"},
+                {name:"Yogurt",emoji:"🥛",type:"veg"},
+                {name:"Almonds",emoji:"🌰",type:"veg"},
+                {name:"Spinach",emoji:"🥬",type:"veg"},
+                {name:"Mushrooms",emoji:"🍄",type:"veg"},
+                {name:"Broccoli",emoji:"🥦",type:"veg"},
+                {name:"Cheese",emoji:"🧀",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Eggs",emoji:"🥚",type:"nonveg"},
+                {name:"Chicken",emoji:"🍗",type:"nonveg"},
+                {name:"Salmon",emoji:"🐟",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin B6 (Pyridoxine)":{
+        symptoms:["mood swings","depression","anxiety","irritability","confusion","numbness","tingling sensation","cracked lips","sore tongue","mouth ulcers","weak immunity","frequent infections","fatigue","insomnia","muscle cramps","skin rash","angular cheilitis"],
+        description:"Vitamin B6 is important for brain development, immune function, and the production of neurotransmitters like serotonin and dopamine.",
+        importance:"Vital for brain health, mood regulation, and immune support.",
+        foods:{
+            vegetarian:[
+                {name:"Bananas",emoji:"🍌",type:"veg"},
+                {name:"Chickpeas",emoji:"🫘",type:"veg"},
+                {name:"Potatoes",emoji:"🥔",type:"veg"},
+                {name:"Spinach",emoji:"🥬",type:"veg"},
+                {name:"Sunflower Seeds",emoji:"🌻",type:"veg"},
+                {name:"Avocado",emoji:"🥑",type:"veg"},
+                {name:"Walnuts",emoji:"🌰",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Chicken Breast",emoji:"🍗",type:"nonveg"},
+                {name:"Salmon",emoji:"🐟",type:"nonveg"},
+                {name:"Tuna",emoji:"🐟",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin B7 (Biotin)":{
+        symptoms:["hair loss","hair thinning","brittle hair","dry hair","brittle nails","ridged nails","dry skin","skin rash","acne","pimples","fatigue","muscle pain","tingling sensation","numbness","depression","alopecia","premature graying","scalp dryness","dandruff"],
+        description:"Vitamin B7 (Biotin) is essential for healthy hair, skin, and nails. It plays a key role in converting food into energy and supporting metabolic function.",
+        importance:"Critical for hair growth, nail strength, and skin health.",
+        foods:{
+            vegetarian:[
+                {name:"Almonds",emoji:"🌰",type:"veg"},
+                {name:"Sweet Potatoes",emoji:"🍠",type:"veg"},
+                {name:"Spinach",emoji:"🥬",type:"veg"},
+                {name:"Sunflower Seeds",emoji:"🌻",type:"veg"},
+                {name:"Bananas",emoji:"🍌",type:"veg"},
+                {name:"Oats",emoji:"🥣",type:"veg"},
+                {name:"Milk",emoji:"🥛",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Eggs",emoji:"🥚",type:"nonveg"},
+                {name:"Salmon",emoji:"🐟",type:"nonveg"},
+                {name:"Chicken",emoji:"🍗",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin B9 (Folate)":{
+        symptoms:["fatigue","weakness","pale skin","mouth ulcers","sore tongue","irritability","headache","shortness of breath","heart palpitations","difficulty concentrating","diarrhea","loss of appetite","mood swings","depression","glossitis","premature graying"],
+        description:"Vitamin B9 (Folate) is vital for DNA synthesis, cell division, and red blood cell formation. It is especially important during pregnancy.",
+        importance:"Essential for cell growth, DNA formation, and preventing birth defects.",
+        foods:{
+            vegetarian:[
+                {name:"Spinach",emoji:"🥬",type:"veg"},
+                {name:"Lentils",emoji:"🫘",type:"veg"},
+                {name:"Chickpeas",emoji:"🫘",type:"veg"},
+                {name:"Broccoli",emoji:"🥦",type:"veg"},
+                {name:"Avocado",emoji:"🥑",type:"veg"},
+                {name:"Oranges",emoji:"🍊",type:"veg"},
+                {name:"Beetroot",emoji:"🟣",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Chicken Liver",emoji:"🍗",type:"nonveg"},
+                {name:"Eggs",emoji:"🥚",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin B12":{
+        symptoms:["fatigue","weakness","pale skin","tingling sensation","numbness","pins and needles","dizziness","shortness of breath","heart palpitations","difficulty concentrating","poor memory","brain fog","confusion","mood swings","depression","anxiety","loss of appetite","weight loss","sore tongue","glossitis","mouth ulcers","balance problems","muscle weakness","blurred vision","irritability","lightheadedness","cold hands","cold feet","rapid heartbeat","exhaustion","low energy","chronic fatigue","lethargy","tiredness","emotional instability","tremors","yellow skin"],
+        description:"Vitamin B12 is crucial for nerve function, red blood cell production, DNA synthesis, and energy metabolism. It helps maintain the health of nerve cells.",
+        importance:"Essential for neurological function, blood cell formation, and energy production.",
+        foods:{
+            vegetarian:[
+                {name:"Milk",emoji:"🥛",type:"veg"},
+                {name:"Yogurt",emoji:"🥛",type:"veg"},
+                {name:"Cheese",emoji:"🧀",type:"veg"},
+                {name:"Paneer",emoji:"🧀",type:"veg"},
+                {name:"Fortified Cereals",emoji:"🥣",type:"veg"},
+                {name:"Fortified Soy Milk",emoji:"🥛",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Eggs",emoji:"🥚",type:"nonveg"},
+                {name:"Salmon",emoji:"🐟",type:"nonveg"},
+                {name:"Tuna",emoji:"🐟",type:"nonveg"},
+                {name:"Chicken",emoji:"🍗",type:"nonveg"},
+                {name:"Sardines",emoji:"🐟",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin C":{
+        symptoms:["bleeding gums","swollen gums","frequent infections","frequent cold","slow wound healing","poor wound healing","fatigue","dry skin","skin rash","bruising easily","easy bruising","frequent bruising","joint pain","muscle pain","weakness","rough skin","bumpy skin","dry hair","brittle hair","nosebleeds","frequent nosebleeds","tooth decay","weak teeth","irritability","poor immunity","weak immunity","receding gums"],
+        description:"Vitamin C is a powerful antioxidant essential for the growth, development, and repair of all body tissues. It supports immune function and collagen production.",
+        importance:"Critical for immune defense, collagen synthesis, and iron absorption.",
+        foods:{
+            vegetarian:[
+                {name:"Oranges",emoji:"🍊",type:"veg"},
+                {name:"Lemons",emoji:"🍋",type:"veg"},
+                {name:"Strawberries",emoji:"🍓",type:"veg"},
+                {name:"Kiwi",emoji:"🥝",type:"veg"},
+                {name:"Bell Peppers",emoji:"🫑",type:"veg"},
+                {name:"Broccoli",emoji:"🥦",type:"veg"},
+                {name:"Guava",emoji:"🍈",type:"veg"},
+                {name:"Amla",emoji:"🟢",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Chicken Liver",emoji:"🍗",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin D":{
+        symptoms:["bone pain","bone weakness","bone fractures","muscle weakness","muscle pain","back pain","fatigue","depression","mood changes","slow wound healing","hair loss","frequent infections","frequent cold","weak immunity","joint pain","osteoporosis","dizziness","tiredness","insomnia","anxiety","weight gain","low energy","poor immunity","sensitivity to cold","delayed growth","leg cramps","muscle cramps","muscle spasms","difficulty sleeping","weak bones","hip pain","knee pain"],
+        description:"Vitamin D is essential for calcium absorption, bone health, immune system regulation, and mood stability. It is primarily produced through sun exposure.",
+        importance:"Vital for bone strength, immune function, and mental well-being.",
+        foods:{
+            vegetarian:[
+                {name:"Milk (Fortified)",emoji:"🥛",type:"veg"},
+                {name:"Mushrooms",emoji:"🍄",type:"veg"},
+                {name:"Fortified Cereals",emoji:"🥣",type:"veg"},
+                {name:"Cheese",emoji:"🧀",type:"veg"},
+                {name:"Yogurt (Fortified)",emoji:"🥛",type:"veg"},
+                {name:"Fortified Orange Juice",emoji:"🍊",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Salmon",emoji:"🐟",type:"nonveg"},
+                {name:"Sardines",emoji:"🐟",type:"nonveg"},
+                {name:"Egg Yolks",emoji:"🥚",type:"nonveg"},
+                {name:"Tuna",emoji:"🐟",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin E":{
+        symptoms:["dry skin","muscle weakness","numbness","tingling sensation","blurred vision","vision problems","weak immunity","poor immunity","frequent infections","hair loss","dry hair","brittle nails","fatigue","poor circulation","balance problems","difficulty concentrating","muscle cramps","skin dryness","rough skin","easy bruising","slow wound healing","premature graying"],
+        description:"Vitamin E is a fat-soluble antioxidant that protects cells from oxidative damage. It supports immune function and skin health.",
+        importance:"Important for skin protection, immune support, and cellular health.",
+        foods:{
+            vegetarian:[
+                {name:"Almonds",emoji:"🌰",type:"veg"},
+                {name:"Sunflower Seeds",emoji:"🌻",type:"veg"},
+                {name:"Spinach",emoji:"🥬",type:"veg"},
+                {name:"Avocado",emoji:"🥑",type:"veg"},
+                {name:"Peanuts",emoji:"🥜",type:"veg"},
+                {name:"Olive Oil",emoji:"🫒",type:"veg"},
+                {name:"Kiwi",emoji:"🥝",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Salmon",emoji:"🐟",type:"nonveg"},
+                {name:"Shrimp",emoji:"🦐",type:"nonveg"},
+                {name:"Eggs",emoji:"🥚",type:"nonveg"}
+            ]
+        }
+    },
+    "Vitamin K":{
+        symptoms:["easy bruising","frequent bruising","bleeding gums","frequent nosebleeds","blood clotting issues","heavy periods","bone weakness","osteoporosis","dark circles","slow wound healing","poor wound healing","bone fractures"],
+        description:"Vitamin K is essential for blood clotting and bone metabolism. It helps the body produce proteins needed for blood coagulation.",
+        importance:"Critical for proper blood clotting and bone health.",
+        foods:{
+            vegetarian:[
+                {name:"Kale",emoji:"🥬",type:"veg"},
+                {name:"Spinach",emoji:"🥬",type:"veg"},
+                {name:"Broccoli",emoji:"🥦",type:"veg"},
+                {name:"Brussels Sprouts",emoji:"🥬",type:"veg"},
+                {name:"Cucumber",emoji:"🥒",type:"veg"},
+                {name:"Olive Oil",emoji:"🫒",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Chicken",emoji:"🍗",type:"nonveg"},
+                {name:"Eggs",emoji:"🥚",type:"nonveg"}
+            ]
+        }
+    },
+    "Iron":{
+        symptoms:["fatigue","weakness","pale skin","dizziness","shortness of breath","cold hands","cold feet","brittle nails","headache","frequent headaches","heart palpitations","rapid heartbeat","sore tongue","poor appetite","loss of appetite","restless legs","dark circles","exhaustion","low energy","tiredness","lethargy","difficulty concentrating","poor memory","hair loss","dry hair","cracked lips","lightheadedness"],
+        description:"Iron is a mineral essential for producing hemoglobin, which carries oxygen in the blood. Iron deficiency is one of the most common nutritional deficiencies.",
+        importance:"Vital for oxygen transport, energy production, and cognitive function.",
+        foods:{
+            vegetarian:[
+                {name:"Spinach",emoji:"🥬",type:"veg"},
+                {name:"Lentils",emoji:"🫘",type:"veg"},
+                {name:"Chickpeas",emoji:"🫘",type:"veg"},
+                {name:"Pumpkin Seeds",emoji:"🌰",type:"veg"},
+                {name:"Dark Chocolate",emoji:"🍫",type:"veg"},
+                {name:"Pomegranate",emoji:"🍎",type:"veg"},
+                {name:"Beetroot",emoji:"🟣",type:"veg"},
+                {name:"Dates",emoji:"🌴",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Red Meat",emoji:"🥩",type:"nonveg"},
+                {name:"Chicken",emoji:"🍗",type:"nonveg"},
+                {name:"Eggs",emoji:"🥚",type:"nonveg"}
+            ]
+        }
+    },
+    "Calcium":{
+        symptoms:["bone pain","bone weakness","bone fractures","osteoporosis","muscle cramps","leg cramps","muscle spasms","muscle twitching","tooth decay","weak teeth","sensitive teeth","brittle nails","numbness","tingling sensation","fatigue","back pain","joint pain","difficulty sleeping","insomnia","irritability","depression","weak bones","delayed growth","receding gums"],
+        description:"Calcium is the most abundant mineral in the body, essential for building and maintaining strong bones and teeth. It also plays a role in muscle function.",
+        importance:"Fundamental for bone density, dental health, and muscle contraction.",
+        foods:{
+            vegetarian:[
+                {name:"Milk",emoji:"🥛",type:"veg"},
+                {name:"Yogurt",emoji:"🥛",type:"veg"},
+                {name:"Cheese",emoji:"🧀",type:"veg"},
+                {name:"Paneer",emoji:"🧀",type:"veg"},
+                {name:"Almonds",emoji:"🌰",type:"veg"},
+                {name:"Broccoli",emoji:"🥦",type:"veg"},
+                {name:"Sesame Seeds",emoji:"🌰",type:"veg"},
+                {name:"Ragi (Finger Millet)",emoji:"🌾",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Sardines",emoji:"🐟",type:"nonveg"},
+                {name:"Salmon",emoji:"🐟",type:"nonveg"},
+                {name:"Eggs",emoji:"🥚",type:"nonveg"}
+            ]
+        }
+    },
+    "Zinc":{
+        symptoms:["hair loss","acne","pimples","slow wound healing","poor wound healing","loss of taste","loss of smell","reduced sense of taste","frequent infections","frequent cold","weak immunity","poor immunity","diarrhea","loss of appetite","dry skin","eczema","skin rash","brittle nails","white spots on nails","dark circles","depression","irritability","poor memory","delayed growth"],
+        description:"Zinc is an essential trace mineral involved in immune function, wound healing, DNA synthesis, cell division, and proper sense of taste and smell.",
+        importance:"Important for immune defense, healing, and growth.",
+        foods:{
+            vegetarian:[
+                {name:"Pumpkin Seeds",emoji:"🌰",type:"veg"},
+                {name:"Chickpeas",emoji:"🫘",type:"veg"},
+                {name:"Cashews",emoji:"🌰",type:"veg"},
+                {name:"Oats",emoji:"🥣",type:"veg"},
+                {name:"Cheese",emoji:"🧀",type:"veg"},
+                {name:"Yogurt",emoji:"🥛",type:"veg"},
+                {name:"Dark Chocolate",emoji:"🍫",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Chicken",emoji:"🍗",type:"nonveg"},
+                {name:"Eggs",emoji:"🥚",type:"nonveg"},
+                {name:"Shrimp",emoji:"🦐",type:"nonveg"}
+            ]
+        }
+    },
+    "Magnesium":{
+        symptoms:["muscle cramps","leg cramps","muscle spasms","muscle twitching","fatigue","weakness","insomnia","difficulty sleeping","anxiety","nervousness","restlessness","irritability","headache","migraine","numbness","tingling sensation","irregular heartbeat","heart palpitations","high blood pressure","loss of appetite","nausea","constipation","mood swings","depression","restless legs","eye twitching","tremors","brain fog"],
+        description:"Magnesium is involved in over 300 enzymatic reactions including energy production, muscle and nerve function, blood sugar control, and blood pressure regulation.",
+        importance:"Essential for muscle relaxation, sleep quality, and stress management.",
+        foods:{
+            vegetarian:[
+                {name:"Dark Chocolate",emoji:"🍫",type:"veg"},
+                {name:"Almonds",emoji:"🌰",type:"veg"},
+                {name:"Spinach",emoji:"🥬",type:"veg"},
+                {name:"Avocado",emoji:"🥑",type:"veg"},
+                {name:"Bananas",emoji:"🍌",type:"veg"},
+                {name:"Pumpkin Seeds",emoji:"🌰",type:"veg"},
+                {name:"Cashews",emoji:"🌰",type:"veg"}
+            ],
+            nonVegetarian:[
+                {name:"Salmon",emoji:"🐟",type:"nonveg"},
+                {name:"Mackerel",emoji:"🐟",type:"nonveg"},
+                {name:"Chicken",emoji:"🍗",type:"nonveg"}
+            ]
+        }
+    }
+};
+
+function analyzeSymptoms(userSymptoms){
+    const results=[];
+    const normalized=userSymptoms.map(s=>s.toLowerCase().trim());
+    for(const[vitamin,data]of Object.entries(vitaminDatabase)){
+        const matched=[];
+        for(const symptom of normalized){
+            if(data.symptoms.includes(symptom)) matched.push(symptom);
+        }
+        if(matched.length>0){
+            const score=matched.length/data.symptoms.length;
+            results.push({vitamin,matchedSymptoms:matched,matchCount:matched.length,totalSymptoms:data.symptoms.length,score,percentage:Math.round(score*100),description:data.description,importance:data.importance,foods:data.foods});
+        }
+    }
+    results.sort((a,b)=>b.matchCount-a.matchCount||b.score-a.score);
+    return results;
+}
+
+function getFoodsForDiet(foods,dietType){
+    if(dietType==='Vegetarian') return foods.vegetarian||[];
+    return[...(foods.vegetarian||[]),...(foods.nonVegetarian||[])];
+}
+
+function renderResults(){
+    const container=document.getElementById('resultsContainer');
+    const results=analyzeSymptoms(analysisData.symptoms);
+    const now=new Date();
+    const dateStr=now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    const timeStr=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    const primaryDef=results.length>0?results[0]:null;
+    let html='';
+
+    html+=`
+    <div class="page-banner">
+        <div class="banner-icon"><i class="fas fa-clipboard-check"></i></div>
+        <h1>Your Health Analysis Report</h1>
+        <p>Based on your symptoms, here are the personalized vitamin deficiency analysis and food recommendations.</p>
+        <div class="result-date"><i class="fas fa-calendar-alt"></i> ${dateStr} at ${timeStr}</div>
+    </div>`;
+
+    html+=`
+    <div class="summary-card">
+        <div class="card-top">
+            <div class="top-icon"><i class="fas fa-user-circle"></i></div>
+            <div>
+                <h2>Patient Summary</h2>
+                <p>Your personal information and entered symptoms</p>
+            </div>
+        </div>
+        <div class="summary-body">
+            <div class="profile-grid">
+                <div class="profile-item">
+                    <div class="pi-icon"><i class="fas fa-user"></i></div>
+                    <div class="pi-label">Name</div>
+                    <div class="pi-value">${analysisData.name||'N/A'}</div>
+                </div>
+                <div class="profile-item">
+                    <div class="pi-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="pi-label">Age</div>
+                    <div class="pi-value">${analysisData.age||'N/A'} years</div>
+                </div>
+                <div class="profile-item">
+                    <div class="pi-icon"><i class="fas fa-venus-mars"></i></div>
+                    <div class="pi-label">Gender</div>
+                    <div class="pi-value">${analysisData.gender||'N/A'}</div>
+                </div>
+                <div class="profile-item">
+                    <div class="pi-icon"><i class="fas fa-utensils"></i></div>
+                    <div class="pi-label">Diet Type</div>
+                    <div class="pi-value">${analysisData.dietType||'N/A'}</div>
+                </div>
+            </div>
+            <div class="symptoms-entered">
+                <div class="se-label"><i class="fas fa-notes-medical"></i> Symptoms Entered (${analysisData.symptoms.length})</div>
+                <div class="symptoms-chips">
+                    ${analysisData.symptoms.map(s=>`<div class="symptom-chip"><i class="fas fa-circle"></i> ${s.charAt(0).toUpperCase()+s.slice(1)}</div>`).join('')}
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    if(primaryDef){
+        html+=`
+        <div class="deficiency-card">
+            <div class="deficiency-header">
+                <div class="dh-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="dh-text">
+                    <h2>Possible Vitamin Deficiency Detected</h2>
+                    <div class="dh-sub">Analysis based on ${analysisData.symptoms.length} symptom${analysisData.symptoms.length>1?'s':''} — ${results.length} deficienc${results.length>1?'ies':'y'} identified</div>
+                </div>
+            </div>
+            <div class="deficiency-body">
+                <div class="deficiency-result">
+                    <div class="dr-icon"><i class="fas fa-shield-virus"></i></div>
+                    <div class="dr-content">
+                        <h3>${primaryDef.vitamin} Deficiency</h3>
+                        <p>${primaryDef.description}</p>
+                    </div>
+                </div>
+                <div class="matched-symptoms">
+                    <div class="ms-title"><i class="fas fa-link"></i> Matched Symptoms (${primaryDef.matchCount} of your symptoms)</div>
+                    <div class="matched-list">
+                        ${primaryDef.matchedSymptoms.map(s=>`
+                        <div class="matched-item">
+                            <i class="fas fa-check-circle"></i>
+                            ${s.charAt(0).toUpperCase()+s.slice(1)}
+                            <div class="mi-vitamin">${primaryDef.vitamin}</div>
+                        </div>`).join('')}
+                    </div>
+                </div>
+                <div class="vitamin-info">
+                    <div class="vi-title"><i class="fas fa-info-circle"></i> Why ${primaryDef.vitamin} Matters</div>
+                    <p>${primaryDef.importance} Including ${primaryDef.vitamin}-rich foods in your diet can help alleviate these symptoms over time.</p>
+                </div>
+                ${results.length>1?`
+                <div class="all-deficiencies">
+                    <div class="ad-title"><i class="fas fa-layer-group"></i> All Detected Deficiencies</div>
+                    <div class="deficiency-pills">
+                        ${results.map((d,i)=>`
+                        <div class="deficiency-pill ${i===0?'primary-def':'secondary-def'}">
+                            <i class="fas ${i===0?'fa-exclamation-circle':'fa-minus-circle'}"></i>
+                            ${d.vitamin}
+                            <span class="pill-count">${d.matchCount} match${d.matchCount>1?'es':''}</span>
+                        </div>`).join('')}
+                    </div>
+                </div>`:''}
+            </div>
+        </div>`;
+
+        const showDefs=results.slice(0,3);
+        html+=`
+        <div class="food-card">
+            <div class="food-header">
+                <div class="fh-icon"><i class="fas fa-apple-alt"></i></div>
+                <div class="fh-text">
+                    <h2>Personalized Food Recommendations</h2>
+                    <p>Foods rich in the vitamins you may be lacking</p>
+                </div>
+                <div class="diet-badge">
+                    <i class="fas ${analysisData.dietType==='Vegetarian'?'fa-seedling':'fa-drumstick-bite'}"></i>
+                    ${analysisData.dietType||'All Foods'}
+                </div>
+            </div>
+            <div class="food-body">`;
+
+        showDefs.forEach(def=>{
+            const foods=getFoodsForDiet(def.foods,analysisData.dietType).slice(0,8);
+            html+=`
+                <div class="food-vitamin-group">
+                    <div class="fvg-title">
+                        <div class="fvg-icon"><i class="fas fa-capsules"></i></div>
+                        Foods Rich in ${def.vitamin}
+                        <span class="fvg-count">${foods.length} item${foods.length>1?'s':''}</span>
+                    </div>
+                    <div class="food-grid">
+                        ${foods.map(f=>`
+                        <div class="food-item">
+                            <div class="fi-emoji">${f.emoji}</div>
+                            <div class="fi-details">
+                                <div class="fi-name">${f.name}</div>
+                                <div class="fi-type">
+                                    <span class="${f.type==='veg'?'veg-dot':'nonveg-dot'}"></span>
+                                    ${f.type==='veg'?'Vegetarian':'Non-Vegetarian'}
+                                </div>
+                            </div>
+                        </div>`).join('')}
+                    </div>
+                </div>`;
+        });
+
+        html+=`</div></div>`;
+    } else {
+        html+=`
+        <div class="deficiency-card">
+            <div class="deficiency-header">
+                <div class="dh-icon" style="background:linear-gradient(135deg,var(--primary),var(--accent))"><i class="fas fa-check-circle"></i></div>
+                <div class="dh-text">
+                    <h2>No Specific Deficiency Detected</h2>
+                    <div class="dh-sub">Based on the symptoms entered, no strong vitamin deficiency match was found.</div>
+                </div>
+            </div>
+            <div class="deficiency-body">
+                <div class="vitamin-info">
+                    <div class="vi-title"><i class="fas fa-info-circle"></i> Recommendation</div>
+                    <p>Your symptoms did not strongly match any specific vitamin deficiency in our database. This could mean your symptoms may be related to other health conditions, lifestyle factors, or stress. We recommend consulting a healthcare professional for a thorough evaluation.</p>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    html+=`
+    <div class="tips-card">
+        <div class="tips-header">
+            <div class="th-icon"><i class="fas fa-heart"></i></div>
+            <h2>Health Advice & Wellness Tips</h2>
+        </div>
+        <div class="tips-body">
+            <div class="tips-grid">
+                <div class="tip-item">
+                    <div class="ti-icon">🥗</div>
+                    <div class="ti-text"><strong>Balanced Diet:</strong> Eat a variety of fruits, vegetables, whole grains, and proteins every day for complete nutrition.</div>
+                </div>
+                <div class="tip-item">
+                    <div class="ti-icon">💧</div>
+                    <div class="ti-text"><strong>Stay Hydrated:</strong> Drink at least 8 glasses of water daily to keep your body hydrated and functioning well.</div>
+                </div>
+                <div class="tip-item">
+                    <div class="ti-icon">☀️</div>
+                    <div class="ti-text"><strong>Sunlight Exposure:</strong> Get 15-20 minutes of morning sunlight daily for natural Vitamin D production.</div>
+                </div>
+                <div class="tip-item">
+                    <div class="ti-icon">🏃</div>
+                    <div class="ti-text"><strong>Regular Exercise:</strong> Engage in at least 30 minutes of physical activity daily to boost your overall health.</div>
+                </div>
+                <div class="tip-item">
+                    <div class="ti-icon">😴</div>
+                    <div class="ti-text"><strong>Quality Sleep:</strong> Aim for 7-8 hours of uninterrupted sleep each night for proper body recovery.</div>
+                </div>
+                <div class="tip-item">
+                    <div class="ti-icon">🧘</div>
+                    <div class="ti-text"><strong>Manage Stress:</strong> Practice meditation, yoga, or deep breathing to reduce stress and improve mental health.</div>
+                </div>
+                <div class="tip-item">
+                    <div class="ti-icon">🩺</div>
+                    <div class="ti-text"><strong>Regular Checkups:</strong> Visit your healthcare provider regularly for preventive screenings and blood tests.</div>
+                </div>
+                <div class="tip-item">
+                    <div class="ti-icon">🚭</div>
+                    <div class="ti-text"><strong>Avoid Harmful Habits:</strong> Limit processed foods, excessive sugar, smoking, and alcohol for better health outcomes.</div>
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    html+=`
+    <div class="actions">
+        <a href="dashboard.html" class="btn-action btn-primary-action">
+            <i class="fas fa-redo-alt"></i> Analyze Again
+        </a>
+        <button class="btn-action btn-print" onclick="window.print()">
+            <i class="fas fa-print"></i> Print Report
+        </button>
+    </div>`;
+
+    html+=`
+    <div class="footer">
+        &copy; ${now.getFullYear()} Vitamin Deficiency & Food Recommendation System. All rights reserved.
+    </div>`;
+
+    container.innerHTML=html;
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+    setTimeout(()=>{
+        renderResults();
+        setTimeout(()=>{
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        },300);
+    },1600);
+});
+</script>
+</body>
+</html>

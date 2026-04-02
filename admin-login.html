@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Vitamin Deficiency & Food Recommendation System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --primary-lighter: #81c784;
+            --primary-lightest: #c8e6c9;
+            --primary-dark: #1b5e20;
+            --accent: #00c853;
+            --bg-light: #f1f8e9;
+            --bg-white: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-medium: #4a4a5a;
+            --text-light: #7a7a8a;
+            --error: #e53935;
+            --error-light: #ffebee;
+            --error-border: #ef9a9a;
+            --success: #2e7d32;
+            --success-light: #e8f5e9;
+            --shadow-sm: 0 2px 8px rgba(46,125,50,0.08);
+            --shadow-md: 0 4px 20px rgba(46,125,50,0.12);
+            --shadow-lg: 0 8px 40px rgba(46,125,50,0.16);
+            --shadow-xl: 0 12px 60px rgba(46,125,50,0.20);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            background: var(--bg-white);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-lighter);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-light);
+        }
+
+        /* ===== PAGE WRAPPER ===== */
+        .page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(160deg, #f6fbf4 0%, #e8f5e9 25%, #f1f8e9 50%, #e8f5e9 75%, #ffffff 100%);
+        }
+
+        /* ===== BACKGROUND ELEMENTS ===== */
+        .bg-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-elements .circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.06;
+        }
+
+        .bg-elements .c1 {
+            width: 600px;
+            height: 600px;
+            background: var(--primary);
+            top: -250px;
+            left: -200px;
+            animation: bgFloat 24s ease-in-out infinite;
+        }
+
+        .bg-elements .c2 {
+            width: 450px;
+            height: 450px;
+            background: var(--accent);
+            bottom: -180px;
+            right: -150px;
+            animation: bgFloat 20s ease-in-out infinite reverse;
+        }
+
+        .bg-elements .c3 {
+            width: 280px;
+            height: 280px;
+            background: var(--primary-light);
+            top: 35%;
+            right: 5%;
+            animation: bgFloat 22s ease-in-out infinite 3s;
+        }
+
+        .bg-elements .c4 {
+            width: 200px;
+            height: 200px;
+            background: var(--primary-lighter);
+            bottom: 30%;
+            left: 8%;
+            animation: bgFloat 18s ease-in-out infinite 5s;
+        }
+
+        .bg-elements .c5 {
+            width: 120px;
+            height: 120px;
+            background: var(--primary);
+            top: 15%;
+            right: 20%;
+            animation: bgFloat 16s ease-in-out infinite 2s;
+        }
+
+        .bg-elements .dot-grid {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background-image: radial-gradient(circle, var(--primary-lighter) 1.3px, transparent 1.3px);
+            background-size: 20px 20px;
+            opacity: 0.25;
+        }
+
+        .bg-elements .dg1 {
+            top: 5%;
+            right: 3%;
+        }
+
+        .bg-elements .dg2 {
+            bottom: 6%;
+            left: 2%;
+            width: 160px;
+            height: 160px;
+            opacity: 0.2;
+        }
+
+        .bg-elements .dg3 {
+            top: 40%;
+            left: 0;
+            width: 100px;
+            height: 100px;
+            opacity: 0.15;
+        }
+
+        .bg-elements .floating-icon {
+            position: absolute;
+            color: var(--primary-lighter);
+            opacity: 0.15;
+            animation: floatIcon 7s ease-in-out infinite;
+        }
+
+        .bg-elements .fi1 { top: 12%; right: 12%; font-size: 2.2rem; animation-delay: 0s; }
+        .bg-elements .fi2 { bottom: 18%; left: 8%; font-size: 1.8rem; animation-delay: 1.5s; }
+        .bg-elements .fi3 { top: 55%; right: 5%; font-size: 1.5rem; animation-delay: 3s; }
+        .bg-elements .fi4 { top: 8%; left: 15%; font-size: 1.6rem; animation-delay: 2s; }
+        .bg-elements .fi5 { bottom: 30%; right: 18%; font-size: 1.4rem; animation-delay: 4s; }
+        .bg-elements .fi6 { bottom: 10%; left: 25%; font-size: 1.3rem; animation-delay: 1s; }
+
+        .bg-elements .line-decoration {
+            position: absolute;
+            width: 1px;
+            height: 120px;
+            background: linear-gradient(180deg, transparent, var(--primary-lightest), transparent);
+            opacity: 0.4;
+        }
+
+        .bg-elements .ld1 { top: 10%; left: 30%; transform: rotate(15deg); }
+        .bg-elements .ld2 { bottom: 15%; right: 25%; transform: rotate(-20deg); height: 100px; }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(20px, -30px) scale(1.04); }
+            50% { transform: translate(-15px, 20px) scale(0.96); }
+            75% { transform: translate(15px, 12px) scale(1.02); }
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-22px) rotate(10deg); }
+        }
+
+        /* ===== TOP HEADER ===== */
+        .top-header {
+            text-align: center;
+            margin-bottom: 32px;
+            position: relative;
+            z-index: 2;
+            animation: headerEntrance 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes headerEntrance {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .header-shield {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.4rem;
+            box-shadow: 0 6px 20px rgba(46,125,50,0.3);
+            position: relative;
+        }
+
+        .header-shield::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: calc(var(--radius-md) + 3px);
+            border: 2px solid var(--primary-lightest);
+        }
+
+        .header-shield .shield-dot {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+            bottom: -3px;
+            right: -3px;
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-shield .shield-dot i {
+            font-size: 0.4rem;
+            color: white;
+        }
+
+        .top-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            letter-spacing: -0.3px;
+        }
+
+        .top-header .header-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-light);
+            font-weight: 500;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .top-header .header-subtitle i {
+            font-size: 0.5rem;
+            color: var(--primary-lighter);
+        }
+
+        .secure-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(46,125,50,0.08);
+            color: var(--primary);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid rgba(46,125,50,0.12);
+        }
+
+        .secure-badge i {
+            font-size: 0.6rem;
+        }
+
+        /* ===== LOGIN CONTAINER ===== */
+        .login-container {
+            width: 100%;
+            max-width: 460px;
+            position: relative;
+            z-index: 2;
+            animation: cardEntrance 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
+        }
+
+        @keyframes cardEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ===== LOGIN CARD ===== */
+        .login-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 44px 38px;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(46,125,50,0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary), var(--accent), var(--primary-light));
+            background-size: 200% 100%;
+            animation: gradientSlide 4s ease infinite;
+        }
+
+        @keyframes gradientSlide {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .login-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-lightest), transparent);
+        }
+
+        /* ===== CARD HEADER ===== */
+        .card-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .card-header-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.7rem;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 28px rgba(46,125,50,0.3);
+            position: relative;
+            animation: iconFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .card-header-icon::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: calc(var(--radius-lg) + 5px);
+            border: 2px solid var(--primary-lightest);
+        }
+
+        .card-header-icon .admin-lock {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            width: 26px;
+            height: 26px;
+            background: linear-gradient(135deg, var(--accent), #00e676);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.6rem;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,200,83,0.3);
+        }
+
+        .card-header h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            letter-spacing: -0.3px;
+        }
+
+        .card-header p {
+            font-size: 0.84rem;
+            color: var(--text-medium);
+            line-height: 1.6;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+
+        /* ===== ALERTS ===== */
+        .alert {
+            display: none;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.84rem;
+            font-weight: 500;
+            margin-bottom: 22px;
+            align-items: center;
+            gap: 10px;
+            animation: alertSlide 0.4s ease;
+        }
+
+        .alert.show {
+            display: flex;
+        }
+
+        .alert-error {
+            background: var(--error-light);
+            color: var(--error);
+            border: 1px solid var(--error-border);
+        }
+
+        .alert-success {
+            background: var(--success-light);
+            color: var(--success);
+            border: 1px solid var(--primary-lightest);
+        }
+
+        .alert .alert-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            transition: var(--transition);
+            padding: 2px;
+        }
+
+        .alert .alert-close:hover {
+            opacity: 1;
+        }
+
+        @keyframes alertSlide {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== FORM ===== */
+        .form-group {
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .form-group label .label-icon {
+            font-size: 0.78rem;
+            color: var(--primary-lighter);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: var(--transition);
+            z-index: 1;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 15px 50px 15px 48px;
+            border: 2px solid #e8e8ee;
+            border-radius: var(--radius-md);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.92rem;
+            color: var(--text-dark);
+            background: #fafafa;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #b0b0be;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(46,125,50,0.08);
+        }
+
+        .input-wrapper input:focus ~ .input-icon,
+        .input-wrapper input:focus + .input-icon {
+            color: var(--primary);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px;
+            transition: var(--transition);
+            z-index: 1;
+        }
+
+        .toggle-password:hover {
+            color: var(--primary);
+        }
+
+        /* Error state */
+        .form-group.error .input-wrapper input {
+            border-color: var(--error);
+            background: var(--error-light);
+        }
+
+        .form-group.error .input-wrapper .input-icon {
+            color: var(--error);
+        }
+
+        .form-group.error label {
+            color: var(--error);
+        }
+
+        .error-message {
+            display: none;
+            font-size: 0.76rem;
+            color: var(--error);
+            margin-top: 6px;
+            padding-left: 4px;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+            animation: shakeIn 0.4s ease;
+        }
+
+        .form-group.error .error-message {
+            display: flex;
+        }
+
+        @keyframes shakeIn {
+            0% { transform: translateX(-8px); opacity: 0; }
+            50% { transform: translateX(4px); }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Valid state */
+        .form-group.valid .input-wrapper input {
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .form-group.valid .input-wrapper .input-icon {
+            color: var(--success);
+        }
+
+        /* ===== LOGIN BUTTON ===== */
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--primary-light));
+            background-size: 200% 200%;
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 28px;
+            box-shadow: 0 4px 20px rgba(46,125,50,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(46,125,50,0.4);
+            background-position: right center;
+        }
+
+        .btn-login:hover::before {
+            left: 100%;
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login.loading {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        .btn-login .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .btn-login.loading .spinner {
+            display: block;
+        }
+
+        .btn-login.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== SECURITY NOTICE ===== */
+        .security-notice {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding: 10px 16px;
+            background: rgba(46,125,50,0.04);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(46,125,50,0.06);
+        }
+
+        .security-notice i {
+            color: var(--primary-lighter);
+            font-size: 0.8rem;
+        }
+
+        .security-notice span {
+            font-size: 0.72rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* ===== BACK LINK ===== */
+        .back-section {
+            text-align: center;
+            margin-top: 28px;
+            position: relative;
+            z-index: 2;
+            animation: cardEntrance 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-medium);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 10px 22px;
+            border-radius: 50px;
+            transition: var(--transition);
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(46,125,50,0.08);
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+            background: white;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+            border-color: var(--primary-lightest);
+        }
+
+        .back-link i {
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .back-link:hover i {
+            transform: translateX(-3px);
+        }
+
+        /* ===== FOOTER TEXT ===== */
+        .footer-text {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.72rem;
+            color: var(--text-light);
+            position: relative;
+            z-index: 2;
+            opacity: 0.7;
+            animation: cardEntrance 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+        }
+
+        .footer-text i {
+            color: var(--primary-lighter);
+            margin: 0 2px;
+        }
+
+        /* ===== SUCCESS OVERLAY ===== */
+        .success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-overlay.show {
+            display: flex;
+        }
+
+        .success-modal {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 48px 40px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: var(--shadow-xl);
+            animation: modalPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 8px 24px rgba(46,125,50,0.3);
+            animation: checkBounce 0.6s ease 0.3s both;
+        }
+
+        @keyframes checkBounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .success-modal h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .success-modal p {
+            font-size: 0.88rem;
+            color: var(--text-medium);
+            margin-bottom: 6px;
+        }
+
+        .success-modal .redirect-text {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 12px;
+        }
+
+        .redirect-dots {
+            display: inline-block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ===== ATTEMPT WARNING ===== */
+        .attempt-warning {
+            display: none;
+            text-align: center;
+            margin-top: 14px;
+            padding: 8px 14px;
+            background: #fff3e0;
+            border: 1px solid #ffe0b2;
+            border-radius: var(--radius-sm);
+            font-size: 0.72rem;
+            color: #e65100;
+            font-weight: 500;
+        }
+
+        .attempt-warning.show {
+            display: block;
+            animation: alertSlide 0.3s ease;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .page-wrapper {
+                padding: 32px 16px;
+            }
+
+            .login-card {
+                padding: 36px 24px;
+                border-radius: var(--radius-lg);
+            }
+
+            .card-header h1 {
+                font-size: 1.35rem;
+            }
+
+            .card-header p {
+                font-size: 0.82rem;
+            }
+
+            .card-header-icon {
+                width: 62px;
+                height: 62px;
+                font-size: 1.5rem;
+            }
+
+            .top-header h2 {
+                font-size: 1.1rem;
+            }
+
+            .header-shield {
+                width: 44px;
+                height: 44px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-wrapper {
+                padding: 24px 14px;
+            }
+
+            .login-card {
+                padding: 28px 20px;
+                border-radius: var(--radius-lg);
+            }
+
+            .card-header h1 {
+                font-size: 1.2rem;
+            }
+
+            .card-header p {
+                font-size: 0.78rem;
+            }
+
+            .card-header-icon {
+                width: 56px;
+                height: 56px;
+                font-size: 1.3rem;
+            }
+
+            .card-header-icon .admin-lock {
+                width: 22px;
+                height: 22px;
+                font-size: 0.55rem;
+            }
+
+            .input-wrapper input {
+                padding: 13px 46px 13px 44px;
+                font-size: 0.88rem;
+            }
+
+            .btn-login {
+                padding: 14px;
+            }
+
+            .top-header .header-subtitle {
+                font-size: 0.75rem;
+            }
+
+            .success-modal {
+                padding: 36px 24px;
+            }
+
+            .security-notice {
+                flex-direction: column;
+                gap: 4px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE WRAPPER -->
+    <div class="page-wrapper">
+
+        <!-- Background Elements -->
+        <div class="bg-elements">
+            <div class="circle c1"></div>
+            <div class="circle c2"></div>
+            <div class="circle c3"></div>
+            <div class="circle c4"></div>
+            <div class="circle c5"></div>
+            <div class="dot-grid dg1"></div>
+            <div class="dot-grid dg2"></div>
+            <div class="dot-grid dg3"></div>
+            <div class="line-decoration ld1"></div>
+            <div class="line-decoration ld2"></div>
+            <i class="fas fa-shield-alt floating-icon fi1"></i>
+            <i class="fas fa-user-shield floating-icon fi2"></i>
+            <i class="fas fa-lock floating-icon fi3"></i>
+            <i class="fas fa-heartbeat floating-icon fi4"></i>
+            <i class="fas fa-key floating-icon fi5"></i>
+            <i class="fas fa-leaf floating-icon fi6"></i>
+        </div>
+
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="header-icon-wrapper">
+                <div class="header-shield">
+                    <i class="fas fa-heartbeat"></i>
+                    <div class="shield-dot">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+            </div>
+            <h2>Admin Panel Access</h2>
+            <div class="header-subtitle">
+                <i class="fas fa-circle"></i>
+                Restricted access for system administrators
+                <i class="fas fa-circle"></i>
+            </div>
+            <div class="secure-badge">
+                <i class="fas fa-shield-alt"></i>
+                Secure Portal
+            </div>
+        </div>
+
+        <!-- Login Container -->
+        <div class="login-container">
+            <div class="login-card">
+
+                <!-- Card Header -->
+                <div class="card-header">
+                    <div class="card-header-icon">
+                        <i class="fas fa-user-shield"></i>
+                        <div class="admin-lock">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                    <h1>Admin Login</h1>
+                    <p>Enter admin credentials to access the system dashboard where you can manage symptoms and food recommendations.</p>
+                </div>
+
+                <!-- Alerts -->
+                <div class="alert alert-error" id="alertError">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="alertErrorText"></span>
+                    <button class="alert-close" id="alertCloseBtn"><i class="fas fa-times"></i></button>
+                </div>
+
+                <div class="alert alert-success" id="alertSuccess">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="alertSuccessText"></span>
+                </div>
+
+                <!-- Form -->
+                <form id="adminLoginForm" novalidate>
+
+                    <!-- Email -->
+                    <div class="form-group" id="emailGroup">
+                        <label for="adminEmail">
+                            <i class="fas fa-envelope label-icon"></i> Email Address
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" id="adminEmail" placeholder="Enter admin email address" autocomplete="email">
+                        </div>
+                        <div class="error-message" id="emailError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group" id="passwordGroup">
+                        <label for="adminPassword">
+                            <i class="fas fa-lock label-icon"></i> Password
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="adminPassword" placeholder="Enter admin password" autocomplete="current-password">
+                            <button type="button" class="toggle-password" id="togglePassword" aria-label="Toggle password visibility">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="error-message" id="passwordError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button type="submit" class="btn-login" id="btnLogin">
+                        <span class="btn-text"><i class="fas fa-sign-in-alt"></i> Access Admin Dashboard</span>
+                        <div class="spinner"></div>
+                    </button>
+
+                </form>
+
+                <!-- Attempt Warning -->
+                <div class="attempt-warning" id="attemptWarning"></div>
+
+                <!-- Security Notice -->
+                <div class="security-notice">
+                    <i class="fas fa-lock"></i>
+                    <span>This is a secure admin portal. All login attempts are monitored.</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Back Section -->
+        <div class="back-section">
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Home
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-text">
+            <i class="fas fa-heartbeat"></i> Vitamin Deficiency & Food Recommendation System &copy; 2025
+        </div>
+
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-modal">
+            <div class="success-checkmark">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2>Login Successful!</h2>
+            <p>Welcome back, <strong>Administrator</strong></p>
+            <p class="redirect-text">Redirecting to admin dashboard<span class="redirect-dots" id="redirectDots"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // ===== CHECK IF ADMIN ALREADY LOGGED IN =====
+        (function() {
+            const adminLoggedIn = localStorage.getItem('adminLoggedIn');
+            if (adminLoggedIn === 'true') {
+                window.location.href = 'admin-dashboard.html';
+                return;
+            }
+        })();
+
+        // ===== ADMIN CREDENTIALS =====
+        const ADMIN_EMAIL = 'vitamincheck@gmail.com';
+        const ADMIN_PASSWORD = 'VitaminCheck@1439';
+
+        // ===== ELEMENTS =====
+        const form = document.getElementById('adminLoginForm');
+        const emailInput = document.getElementById('adminEmail');
+        const passwordInput = document.getElementById('adminPassword');
+        const btnLogin = document.getElementById('btnLogin');
+        const alertError = document.getElementById('alertError');
+        const alertSuccess = document.getElementById('alertSuccess');
+        const attemptWarning = document.getElementById('attemptWarning');
+
+        let failedAttempts = 0;
+
+        // ===== TOGGLE PASSWORD =====
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        // ===== CLOSE ALERT =====
+        document.getElementById('alertCloseBtn').addEventListener('click', function() {
+            alertError.classList.remove('show');
+        });
+
+        // ===== CLEAR ERRORS ON INPUT =====
+        emailInput.addEventListener('input', function() {
+            clearField('emailGroup');
+            hideAlerts();
+        });
+
+        passwordInput.addEventListener('input', function() {
+            clearField('passwordGroup');
+            hideAlerts();
+        });
+
+        // ===== FOCUS EFFECTS =====
+        document.querySelectorAll('.input-wrapper input').forEach(function(input) {
+            input.addEventListener('focus', function() {
+                var icon = this.parentElement.querySelector('.input-icon');
+                if (icon) icon.style.color = 'var(--primary)';
+            });
+            input.addEventListener('blur', function() {
+                var icon = this.parentElement.querySelector('.input-icon');
+                var group = this.closest('.form-group');
+                if (icon && !group.classList.contains('error') && !group.classList.contains('valid')) {
+                    icon.style.color = '';
+                }
+            });
+        });
+
+        // ===== HELPER FUNCTIONS =====
+        function clearField(groupId) {
+            document.getElementById(groupId).classList.remove('error', 'valid');
+        }
+
+        function setFieldError(groupId, errorId, message) {
+            var group = document.getElementById(groupId);
+            var error = document.getElementById(errorId);
+            group.classList.add('error');
+            group.classList.remove('valid');
+            error.querySelector('span').textContent = message;
+        }
+
+        function setFieldValid(groupId) {
+            var group = document.getElementById(groupId);
+            group.classList.remove('error');
+            group.classList.add('valid');
+        }
+
+        function showAlertError(message) {
+            hideAlerts();
+            document.getElementById('alertErrorText').textContent = message;
+            alertError.classList.add('show');
+        }
+
+        function showAlertSuccess(message) {
+            hideAlerts();
+            document.getElementById('alertSuccessText').textContent = message;
+            alertSuccess.classList.add('show');
+        }
+
+        function hideAlerts() {
+            alertError.classList.remove('show');
+            alertSuccess.classList.remove('show');
+        }
+
+        // ===== FORM SUBMISSION =====
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            hideAlerts();
+            attemptWarning.classList.remove('show');
+
+            var email = emailInput.value.trim();
+            var password = passwordInput.value;
+
+            // Clear previous states
+            ['emailGroup', 'passwordGroup'].forEach(function(id) {
+                document.getElementById(id).classList.remove('error', 'valid');
+            });
+
+            var isValid = true;
+
+            // Validate email
+            if (!email) {
+                setFieldError('emailGroup', 'emailError', 'Admin email address is required.');
+                isValid = false;
+            } else {
+                var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    setFieldError('emailGroup', 'emailError', 'Please enter a valid email address.');
+                    isValid = false;
+                } else {
+                    setFieldValid('emailGroup');
+                }
+            }
+
+            // Validate password
+            if (!password) {
+                setFieldError('passwordGroup', 'passwordError', 'Admin password is required.');
+                isValid = false;
+            } else {
+                setFieldValid('passwordGroup');
+            }
+
+            if (!isValid) {
+                showAlertError('Please fill in all required fields correctly.');
+                return;
+            }
+
+            // Start loading
+            btnLogin.classList.add('loading');
+
+            setTimeout(function() {
+                // Check credentials
+                if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+                    // Login successful
+                    btnLogin.classList.remove('loading');
+                    failedAttempts = 0;
+
+                    // Save admin session
+                    localStorage.setItem('adminLoggedIn', 'true');
+
+                    // Show success overlay
+                    var overlay = document.getElementById('successOverlay');
+                    overlay.classList.add('show');
+
+                    // Animated dots
+                    var dotsEl = document.getElementById('redirectDots');
+                    var dotCount = 0;
+                    var dotInterval = setInterval(function() {
+                        dotCount = (dotCount + 1) % 4;
+                        dotsEl.textContent = '.'.repeat(dotCount || 1);
+                    }, 400);
+
+                    // Redirect
+                    setTimeout(function() {
+                        clearInterval(dotInterval);
+                        window.location.href = 'admin-dashboard.html';
+                    }, 2200);
+
+                } else {
+                    // Login failed
+                    btnLogin.classList.remove('loading');
+                    failedAttempts++;
+
+                    // Clear valid states
+                    ['emailGroup', 'passwordGroup'].forEach(function(id) {
+                        document.getElementById(id).classList.remove('valid');
+                    });
+
+                    if (email !== ADMIN_EMAIL) {
+                        setFieldError('emailGroup', 'emailError', 'Email address not recognized.');
+                    }
+
+                    if (password && email === ADMIN_EMAIL) {
+                        setFieldError('passwordGroup', 'passwordError', 'Incorrect password.');
+                    }
+
+                    showAlertError('Invalid admin credentials. Please check your email and password.');
+
+                    // Show attempt warning after 2 failed attempts
+                    if (failedAttempts >= 2) {
+                        var remaining = 5 - failedAttempts;
+                        if (remaining > 0) {
+                            attemptWarning.textContent = '⚠️ ' + failedAttempts + ' failed attempt' + (failedAttempts > 1 ? 's' : '') + '. ' + remaining + ' attempt' + (remaining > 1 ? 's' : '') + ' remaining before temporary lockout.';
+                        } else {
+                            attemptWarning.textContent = '🔒 Too many failed attempts. Please try again later.';
+                            btnLogin.disabled = true;
+                            btnLogin.style.opacity = '0.5';
+                            btnLogin.style.cursor = 'not-allowed';
+                            setTimeout(function() {
+                                failedAttempts = 0;
+                                btnLogin.disabled = false;
+                                btnLogin.style.opacity = '';
+                                btnLogin.style.cursor = '';
+                                attemptWarning.classList.remove('show');
+                            }, 30000);
+                        }
+                        attemptWarning.classList.add('show');
+                    }
+
+                    // Shake animation on card
+                    var card = document.querySelector('.login-card');
+                    card.style.animation = 'none';
+                    card.offsetHeight;
+                    card.style.animation = 'cardShake 0.5s ease';
+                    setTimeout(function() {
+                        card.style.animation = '';
+                    }, 500);
+                }
+            }, 1200);
+        });
+
+        // ===== CARD SHAKE ANIMATION =====
+        var shakeStyle = document.createElement('style');
+        shakeStyle.textContent = '@keyframes cardShake { 0%, 100% { transform: translateX(0); } 15%, 45%, 75% { transform: translateX(-6px); } 30%, 60%, 90% { transform: translateX(6px); } }';
+        document.head.appendChild(shakeStyle);
+    </script>
+
+</body>
+</html>
